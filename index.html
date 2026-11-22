@@ -1127,11 +1127,11 @@ function updateEpicZones() {
         const dx = z.x - t.x, dy = z.y - t.y, d = Math.hypot(dx, dy) || 1;
         const rx = dx / d, ry = dy / d;  // 向心 (rx, ry)；切向 (-ry, rx)
         if ('vx' in t){
-          t.vx += (rx * 1.5 * multi - ry) * 0.1;   // (左,右)分别是在x/y轴上的分量；按敌人阻尼插值0.1折算
-          t.vy += (ry * 1.5 * multi + rx) * 0.1;
+          t.vx += (rx * 1.5 * multi - ry * multi) * 0.1;   // (左,右)分别是在x/y轴上的分量；按敌人阻尼插值0.1折算
+          t.vy += (ry * 1.5 * multi + rx * multi) * 0.1;
         } else {
-          t.x += (rx * 1.5 * multi - ry) * 0.3; 
-          t.y += (ry * 1.5 * multi + rx) * 0.3;
+          t.x += (rx * 1.5 * multi - ry * multi) * 0.3; 
+          t.y += (ry * 1.5 * multi + rx * multi) * 0.3;
         }
       };
       for (const e of G.enemies) { if (dist(e, z) < z.r + e.r) pull(e); }
@@ -1208,8 +1208,8 @@ function splitEarth(pr) {          //碎石分裂: 1/3/9/11点钟（canvas y轴�
   const dirs = [baseAng-Math.PI/2, baseAng+Math.PI/2, baseAng-Math.PI*1/6, baseAng+Math.PI*1/6];
   for (const d of dirs) {
     G.projectiles.push({
-      x:pr.x+Math.cos(d)*25, y:pr.y+Math.sin(d)*25, vx:Math.cos(d)*4, vy:Math.sin(d)*4,
-      dmg:1, elem:pr.elem, r:5, life:240, range:null, traveled:0, ally:true, split:false,
+      x:pr.x+Math.cos(d)*30, y:pr.y+Math.sin(d)*30, vx:Math.cos(d)*4, vy:Math.sin(d)*4,
+      dmg:1, elem:pr.elem, r:4, life:120, range:null, ally:true, split:false,
       hitSet:new Set()
     });
   }
@@ -1255,8 +1255,8 @@ function castSpell(spell) {
       dmg:spell.dmg, elem:spell.elem, r: spell.r * getBuff(spell.elem),
       slow: spell.slow || false, splash: spell.splash || false, split: spell.split || false,
       freezeMon: spell.freezeMon || 0, freezeBoss: spell.freezeBoss || 0,
-      life: spell.elem === 'earth' ? 360 : 120, target: target, ally: true,
-      range: spell.range, traveled:0, fx:spell.fx||null,
+      life: spell.elem === 'earth' ? 120 : 60, target: target, ally: true,
+      range: spell.range, fx:spell.fx||null,
       hitSet:new Set(), ang: ang
     });
   } else if (spell.type === 'line') {
@@ -1746,7 +1746,7 @@ function updateEnemy() {
         const ang = e.facing;
         G.projectiles.push({
           x:e.x, y:e.y, vx:cos*3, vy:sin*3,
-          dmg:dmg, elem:'wood', r:6, life:150, ally:false, hitSet:new Set(),
+          dmg:dmg, elem:'wood', r:6, life:120, ally:false, hitSet:new Set(),
         });
       }
     }
@@ -1942,13 +1942,13 @@ function updateBoss() {
       for (const da of [-0.4, 0, 0.4]) {
         G.projectiles.push({
           x: b.x, y: b.y, vx: Math.cos(ang+da)*3, vy: Math.sin(ang+da)*3,
-          dmg: b.dmg, elem: shotElem, r: 5, life: 300, ally: false, hitSet: new Set(),
+          dmg: b.dmg, elem: shotElem, r: 5, life: 240, ally: false, hitSet: new Set(),
         });
       }
     } else {
       G.projectiles.push({
         x: b.x, y: b.y, vx: Math.cos(ang)*3, vy: Math.sin(ang)*3,
-        dmg: b.dmg, elem: shotElem, r: 8, life: 300, ally: false, hitSet: new Set(),
+        dmg: b.dmg, elem: shotElem, r: 8, life: 240, ally: false, hitSet: new Set(),
       });
     }
   }
@@ -2044,10 +2044,6 @@ function updateProjectiles() {
     const pr = G.projectiles[i];
     pr.life--;
     pr.x += pr.vx;  pr.y += pr.vy;  //每帧移动(6,6)
-    if (pr.range && !pr.split) {  // 非碎石弹超过范围后销毁
-      pr.traveled = (pr.traveled||0) + Math.hypot(pr.vx, pr.vy);
-      if (pr.traveled > pr.range) pr.life = 0;
-    }
 
     if (pr.ally) {  // 友方投掷物
       if (hitWall(pr.x, pr.y)) {  // 投掷物不能穿墙（cost返还）
@@ -2067,7 +2063,7 @@ function updateProjectiles() {
           }
           addParticles(G.boss.x, G.boss.y, ELEMENTS['fire'].color, 10, 3, 30);
         }
-        if (pr.freezeBoss) {   // 冰锥：冰冻 1 秒（原减速已停用）
+        if (pr.freezeBoss) {   // 冰锥：冰冻 1 秒
           G.boss.freezeT += getBuffIce() * pr.freezeBoss;
           addFloatText(G.boss.x, G.boss.y-G.boss.r-20, '冰冻', '#81d4fa');
           addParticles(pr.x, pr.y, ELEMENTS['ice'].color, 8, 4, 30);
@@ -2759,7 +2755,7 @@ function drawProjectiles(ally) {   // ally=true 仅友方 / false 仅敌方 / �
     ctx.fillStyle = color;
     ctx.shadowColor = color; ctx.shadowBlur = 10;
     if (pr.ally && pr.elem === 'ice') {   // 1星冰锥：菱形尖头朝速度方向
-      const a = pr.r * 2;
+      const a = pr.r * 2.25;
       ctx.save();
       ctx.translate(pr.x, pr.y);
       ctx.rotate(pr.ang || 0);
