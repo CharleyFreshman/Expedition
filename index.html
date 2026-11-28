@@ -26,7 +26,7 @@ body{background:#0a0a14;overflow:hidden;font-family:'Microsoft YaHei',sans-serif
 button{padding:12px 40px;font-size:clamp(14px,2.4vh,18px);color:#fff;background:linear-gradient(135deg,#ff6b35,#f7931e);border:none;border-radius:8px;cursor:pointer;margin-top:16px;transition:transform .2s}
 button:hover{transform:scale(1.05)}
 #hud{position:fixed;inset:0;pointer-events:none;z-index:50}
-#top-bar{position:absolute;top:10px;left:6px;right:52px;display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:nowrap}
+#top-bar{position:absolute;top:10px;left:6px;right:calc(var(--ctrl) + 16px);display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:nowrap}
 #hp-box{width:200px;height:16px;background:rgba(0,0,0,.6);border:1px solid #444;border-radius:8px;overflow:hidden;position:relative}
 #hp-bar{height:100%;background:linear-gradient(90deg,#f44336,#ff8a65);transition:width .3s;width:100%}
 #hp-bar.shield{background:linear-gradient(90deg,#5c6bc0,#7986cb)}
@@ -36,7 +36,7 @@ button:hover{transform:scale(1.05)}
 .tag{background:rgba(0,0,0,.6);padding:3px 10px;border-radius:5px;font-size:13px;border:1px solid #444}
 #mat-bar{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);display:flex;gap:6px;pointer-events:auto}
 /* HUD 尺寸随视口高度自适应：--mslot / --ctrl 是唯一尺寸源 */
-:root{--mslot:clamp(52px,10vh,92px);--ctrl:clamp(30px,7vh,52px)}
+:root{--mslot:clamp(40px,6vh,52px);--ctrl:clamp(34px,7vh,56px)}
 .mslot{width:var(--mslot);height:var(--mslot);border-radius:calc(var(--mslot)*.17);background:rgba(0,0,0,.6);border:2px solid #333;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;position:relative;transition:all .15s}
 .mslot.active{border-color:#fff;transform:translateY(-4px);box-shadow:0 0 12px var(--gc)}
 .mslot.empty{opacity:.35}
@@ -147,10 +147,14 @@ button:hover{transform:scale(1.05)}
   top:50%;bottom:auto;left:auto;right:6px;
   transform:translateY(-50%);flex-direction:column;gap:4px;
 }
+/* 移动端才放大框；网页端保持紧凑 */
+.is-mobile{--mslot:clamp(48px,12vh,72px)}
+.is-mobile #pause-screen{justify-content:flex-start;padding-top:14vh}
+.is-mobile #pause-screen .btn-row{margin-top:34px}
 @media (orientation:landscape) and (max-height:520px){
   .is-mobile #mat-bar{top:64px;bottom:auto;transform:none;gap:3px}
   /* 矮横屏再压一档，保证 6 格 + 撤离点都放得下 */
-  .is-mobile{--mslot:clamp(32px,8vh,52px);--ctrl:clamp(30px,8vh,44px)}
+  .is-mobile{--mslot:clamp(38px,10vh,62px);--ctrl:clamp(30px,8vh,44px)}
 }
 
 </style>
@@ -256,7 +260,7 @@ button:hover{transform:scale(1.05)}
         圆形(2星)→范围
       </div>
       <div class="gi">
-        <svg viewBox="0 0 40 40"><path d="M8 8 L20 28 L32 8" stroke="#4fc3f7" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <svg viewBox="0 0 40 40"><path d="M8 28 L20 8 L32 28" stroke="#4fc3f7" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
         折线(3星)→强化
       </div>
       <div class="gi">
@@ -568,7 +572,7 @@ function recognizeGesture(rawPts) {  // 手势识别：$1 模板（Z/圆）+ 几
     const root = Math.sqrt(Math.max(0, tr*tr/4 - det2));
     const major = Math.sqrt((tr/2 + root) / pts.length);
     const minor = Math.sqrt(Math.max(0, tr/2 - root) / pts.length);
-    if (major > 25 && minor < Math.max(10, major * 0.18)) return {type:'LINE', score: 0.9};
+    if (major > 25 && minor < Math.max(8, major * 0.12)) return {type:'LINE', score: 0.9};
   }
 
   const tpls = getTemplates();
@@ -580,8 +584,45 @@ function recognizeGesture(rawPts) {  // 手势识别：$1 模板（Z/圆）+ 几
   // 1. Z：$1 模板匹配（圆角、带起笔勾、比例差异都稳）
   if (zScore >= 0.80) return {type:'ZIGZAG', score: zScore};
 
-  // 2. 圆：$1 模板匹配（圆/椭圆/3-4圈）
-  if (cScore >= 0.72) return {type:'CIRCLE', score: cScore};
+  // 1b. 尖折优先（V）：重采样后只有 1~2 个局部转角 ≥75° 的折点 → 折线
+  // 1b. 尖折优先（V）：原始采样点（间距≈3px）上找局部转角 75~160° 的折点
+  //     必须用原始点：多圈圆按弧长重采样到 24 点后，每步就跨 60°，会被误当成折点
+  //     折点两侧各取 ~15px（按累计弧长，不按点数），否则点距太小时窗口不足
+  if (zScore < 0.80 && pts.length > 8) {
+    // Douglas-Peucker：折线只剩 3~4 个顶点；圆/椭圆/多圈简化后仍很多点
+    const rdpCount = (arr, eps) => {
+      if (arr.length < 3) return arr.length;
+      const a = arr[0], b = arr[arr.length - 1];
+      let maxD = 0, idx = 0;
+      for (let i = 1; i < arr.length - 1; i++) {
+        const d = pointToLineDist(arr[i].x, arr[i].y, a.x, a.y, b.x, b.y);
+        if (d > maxD) { maxD = d; idx = i; }
+      }
+      if (maxD <= eps) return 2;
+      return rdpCount(arr.slice(0, idx + 1), eps) + rdpCount(arr.slice(idx), eps) - 1;
+    };
+    if (rdpCount(pts, Math.max(8, plen * 0.025)) <= 4) {
+      const cum = [0];
+      for (let i = 1; i < pts.length; i++) cum[i] = cum[i-1] + dist(pts[i], pts[i-1]);
+      const turns = [];
+      for (let i = 1; i < pts.length - 1; i++) {
+        let a = i - 1, b = i + 1;
+        while (a > 0 && cum[i] - cum[a] < 15) a--;
+        while (b < pts.length - 1 && cum[b] - cum[i] < 15) b++;
+        const ax = pts[i].x - pts[a].x, ay = pts[i].y - pts[a].y;
+        const bx = pts[b].x - pts[i].x, by = pts[b].y - pts[i].y;
+        const la = Math.hypot(ax, ay), lb = Math.hypot(bx, by);
+        if (la < 10 || lb < 10) continue;
+        const ang = Math.acos(clamp((ax*bx + ay*by) / (la*lb), -1, 1)) * 180 / Math.PI;
+        // >160° 是原路回笔的反向，不算折点；真折点落在 75~160°
+        if (ang >= 75 && ang <= 160 && (!turns.length || i - turns[turns.length-1] >= 6)) turns.push(i);
+      }
+      if (turns.length >= 1 && turns.length <= 2) return {type:'CHEVRON', score: 0.85};
+    }
+  }
+
+  // 2. 圆：$1 模板匹配（圆/椭圆/2/3圈）
+  if (cScore >= 0.64) return {type:'CIRCLE', score: cScore};
 
   // 3. Z 兜底：模板分偏低但确实是“三段、两个大折、首末同向”
   const rs = resamplePath(pts, 13);
@@ -605,7 +646,7 @@ function recognizeGesture(rawPts) {  // 手势识别：$1 模板（Z/圆）+ 几
   }
 
   // 4. 未闭合/较扁的圆：曲线比 + 弦两侧分布
-  if (plen / Math.max(startEnd, 1) > 1.3 && aspectRatio > 0.25) {
+  if (plen / Math.max(startEnd, 1) > 1.15 && aspectRatio > 0.18) {
     let sides = 0;
     const dxSE = pts[pts.length-1].x - pts[0].x, dySE = pts[pts.length-1].y - pts[0].y;
     for (let i = 1; i < pts.length - 1; i++) {
@@ -632,7 +673,7 @@ function recognizeGesture(rawPts) {  // 手势识别：$1 模板（Z/圆）+ 几
         pointToLineDist(pts[i].x, pts[i].y, bp0.x, bp0.y, pts[pts.length-1].x, pts[pts.length-1].y));
       if (r > residual) residual = r;
     }
-    if (maxOff > 12 && residual < maxOff * 0.35) {
+    if (maxOff > Math.max(14, startEnd * 0.16) && residual < maxOff * 0.3) {
       const bp = pts[bendIdx], sp = pts[0], ep = pts[pts.length-1];
       const v1x = sp.x - bp.x, v1y = sp.y - bp.y;
       const v2x = ep.x - bp.x, v2y = ep.y - bp.y;
@@ -644,11 +685,58 @@ function recognizeGesture(rawPts) {  // 手势识别：$1 模板（Z/圆）+ 几
       const bx2 = pts[i1].x - bp.x, by2 = pts[i1].y - bp.y;
       const la = Math.hypot(ax, ay) || 1, lb2 = Math.hypot(bx2, by2) || 1;
       const sharp = Math.acos(clamp((ax*bx2 + ay*by2) / (la*lb2), -1, 1)) * 180 / Math.PI;
-      // 两臂都得够长：长直线落笔/起笔常带小钩，钩子会让夹角变小而误判成 V
-      if (sharp < 35) return {type:'LINE', score: 0.75};   // 平滑弯 → 仍是划
-      if (m1 > startEnd * 0.25 && m2 > startEnd * 0.25) {
+      // 两臂都得够长 + 折点够尖（<50° 是平滑弧，交给下面的弧形规则）
+      if (sharp >= 50 && m1 > startEnd * 0.25 && m2 > startEnd * 0.25) {
         const ang = Math.acos(clamp(dot / (m1 * m2), -1, 1));
-        if (ang * 180 / Math.PI <= 120) return {type:'CHEVRON', score: 0.85};
+        if (ang * 180 / Math.PI <= 100) return {type:'CHEVRON', score: 0.85};
+      }
+    }
+  }
+
+  // 5b. 弧形（含连续快划的回笔）：最小二乘拟合圆，点贴着圆、扫过 ≥100° 且没有尖折
+  if (plen > 25) {
+    let n = pts.length, sx = 0, sy = 0, sxx = 0, syy = 0, sxy = 0, sxz = 0, syz = 0, sz = 0;
+    for (const q of pts) {
+      const z = q.x*q.x + q.y*q.y;
+      sx += q.x; sy += q.y; sxx += q.x*q.x; syy += q.y*q.y; sxy += q.x*q.y;
+      sxz += q.x*z; syz += q.y*z; sz += z;
+    }
+    const A = n*sxx - sx*sx, B = n*sxy - sx*sy, C = n*syy - sy*sy;
+    const D = 0.5*(n*sxz - sx*sz), E = 0.5*(n*syz - sy*sz);
+    const det = A*C - B*B;
+    if (Math.abs(det) > 1e-6) {
+      const cx = (D*C - B*E) / det, cy = (A*E - B*D) / det;
+      const rr = Math.sqrt(Math.max(1, (sz - 2*cx*sx - 2*cy*sy) / n + cx*cx + cy*cy));
+      if (rr > 20) {
+        let dev = 0;
+        for (const q of pts) dev = Math.max(dev, Math.abs(Math.hypot(q.x-cx, q.y-cy) - rr));
+        // 扫过的角度跨度（按顺序展开，允许回笔来回）
+        let acc = 0, lo = 0, hi = 0, prev = Math.atan2(pts[0].y-cy, pts[0].x-cx);
+        for (let i = 1; i < n; i++) {
+          const a = Math.atan2(pts[i].y-cy, pts[i].x-cx);
+          let da = a - prev;
+          while (da > Math.PI) da -= TAU;
+          while (da < -Math.PI) da += TAU;
+          acc += da; prev = a;
+          if (acc < lo) lo = acc;
+          if (acc > hi) hi = acc;
+        }
+        const span = (hi - lo) * 180 / Math.PI;
+        // 曲率要连续：单步转角出现过 ≥40° 说明是折点，不是弧
+        let maxStep = 0;
+        {
+          // 用原始点（≈3px）测折角：多圈圆按弧长重采样到 24 点，每步会跨 60°
+          for (let i = 1; i < pts.length - 1; i++) {
+            const a1 = Math.atan2(pts[i].y - pts[i-1].y, pts[i].x - pts[i-1].x);
+            const a2 = Math.atan2(pts[i+1].y - pts[i].y, pts[i+1].x - pts[i].x);
+            let da = Math.abs(a2 - a1);
+            if (da > Math.PI) da = TAU - da;
+            da *= 180 / Math.PI;
+            if (da > 150) continue;   // 原路回笔的反向不算折点
+            if (da > maxStep) maxStep = da;
+          }
+        }
+        if (dev < rr * 0.22 && span >= 100 && maxStep < 40) return {type:'CIRCLE', score: 0.66};
       }
     }
   }
@@ -2016,7 +2104,7 @@ function onBossDeath() {
   }
   // Spawn evacuation point
   spawnHealPack();
-  G.evacPoint = { x: W - 70, y: H - 70, r: 30, pulse: 0 };   // 屏幕右下角，避开右上暂停与右侧材料栏
+  G.evacPoint = { x: 70, y: 104, r: 30, pulse: 0 };   // 左上角，避开顶部血条；右侧留给材料栏、右上留给暂停
   showFeedback('Boss被击败，可提前撤离！', '#4fc3f7');
   G.boss = null;
   G.waveActive = false;
