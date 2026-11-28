@@ -36,7 +36,7 @@ button:hover{transform:scale(1.05)}
 .tag{background:rgba(0,0,0,.6);padding:3px 10px;border-radius:5px;font-size:13px;border:1px solid #444}
 #mat-bar{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);display:flex;gap:6px;pointer-events:auto}
 /* HUD 尺寸随视口高度自适应：--mslot / --ctrl 是唯一尺寸源 */
-:root{--mslot:clamp(28px,6vh,52px);--ctrl:clamp(30px,7vh,52px)}
+:root{--mslot:clamp(52px,10vh,92px);--ctrl:clamp(30px,7vh,52px)}
 .mslot{width:var(--mslot);height:var(--mslot);border-radius:calc(var(--mslot)*.17);background:rgba(0,0,0,.6);border:2px solid #333;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;position:relative;transition:all .15s}
 .mslot.active{border-color:#fff;transform:translateY(-4px);box-shadow:0 0 12px var(--gc)}
 .mslot.empty{opacity:.35}
@@ -150,7 +150,7 @@ button:hover{transform:scale(1.05)}
 @media (orientation:landscape) and (max-height:520px){
   .is-mobile #mat-bar{top:64px;bottom:auto;transform:none;gap:3px}
   /* 矮横屏再压一档，保证 6 格 + 撤离点都放得下 */
-  .is-mobile{--mslot:clamp(26px,6.5vh,40px);--ctrl:clamp(30px,8vh,44px)}
+  .is-mobile{--mslot:clamp(32px,8vh,52px);--ctrl:clamp(30px,8vh,44px)}
 }
 
 </style>
