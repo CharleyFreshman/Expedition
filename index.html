@@ -73,7 +73,6 @@ button:hover{transform:scale(1.05)}
 #boss-hp-box{position:absolute;top:40px;left:50%;transform:translateX(-50%);width:320px;height:18px;background:rgba(0,0,0,.7);border:2px solid #f44336;border-radius:9px;overflow:hidden;position:absolute}
 #boss-hp-bar{height:100%;background:linear-gradient(90deg,#d32f2f,#ff6b35);transition:width .3s;width:100%}
 #boss-hp-text{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:11px;text-shadow:0 0 3px #000;font-weight:bold}
-#adv-info{position:absolute;bottom:12px;right:12px;color:#888;font-size:12px;text-align:right;pointer-events:none}
 .adv-display{margin-top:8px;color:#c2ebfd;font-size:14px}
 
 /* ===== 移动端适配 ===== */
@@ -102,8 +101,8 @@ button:hover{transform:scale(1.05)}
   #tag-row{gap:6px}
   #buff-info{max-width:30vw}
   .tag{font-size:11px;padding:2px 6px;white-space:nowrap}
-  /* 材料槽加大触控 */
-  #mat-bar{bottom:max(8px,env(safe-area-inset-bottom));gap:4px}
+  /* 材料槽加大触控：右侧竖栏，避开右上暂停与右下撤离点 */
+  #mat-bar{bottom:auto;left:auto;right:max(6px,env(safe-area-inset-right));top:50%;transform:translateY(-50%);flex-direction:column;gap:4px}
   .mslot{width:42px;height:42px;border-radius:8px}
   .mslot .ico{font-size:16px}
   .mslot .cnt{font-size:10px}
@@ -116,8 +115,6 @@ button:hover{transform:scale(1.05)}
   /* 暂停按钮加大 */
   .ctrl-btn{width:50px;height:50px;font-size:18px}
   #ctrl-btns{top:max(8px,env(safe-area-inset-top));right:max(8px,env(safe-area-inset-right))}
-  /* 冒险信息隐藏避免遮挡 */
-  #adv-info{font-size:10px;bottom:max(8px,env(safe-area-inset-bottom))}
   .stats{font-size:14px}
   .stats span{font-size:16px}
   .quit-confirm p{font-size:13px}
@@ -142,6 +139,11 @@ button:hover{transform:scale(1.05)}
   button { padding: 12px 32px; font-size: 15px; margin-top: 8px; }
   .gi svg { width: 28px; height: 28px; }
   .gi { font-size: 10px; }
+  /* 横屏高度紧张：材料竖栏贴右上往下排，撤离点留在右下角 */
+  #mat-bar{top:max(64px,calc(env(safe-area-inset-top) + 58px));transform:none;gap:3px}
+  .mslot{width:34px;height:34px;border-radius:6px}
+  .mslot .ico{font-size:14px}
+  .mslot .cnt{font-size:9px}
 }
 
 </style>
@@ -162,7 +164,6 @@ button:hover{transform:scale(1.05)}
   <div id="mat-bar"></div>
   <div id="boss-hp-box" class="hidden"><div id="boss-hp-bar"></div><span id="boss-hp-text"></span></div>
   <div id="spell-fb"></div>
-  <div id="adv-info"></div>
   <div id="ctrl-btns">
     <button class="ctrl-btn" id="pause-btn" title="暂停 (P/Esc)"> I I </button>
   </div>
@@ -388,23 +389,23 @@ const COUNTERS = {
 };
 
 const WAVE_TABLE = [
-  ['slime','slime','bat'],
-  ['slime','wolf','firebug','firebug'],
+  ['slime','firebug','bat'],
+  ['slime','wolf','firebug','iceshard'],
   ['slime','bat','bat','firebug'],
   ['slime','wolf','wolf','firebug','iceshard'],
-  ['slime','wolf','bat','iceshard','iceshard'],
+  ['slime','wolf','bat','iceshard','firebug'],
   ['slime','wolf','bat','iceshard','firebug'],
 ];
 
 const BOSS_INTERVAL = 3;
 const ENRAGE_COLOR = '#f500c8'; // boss狂暴配色
 const BOSS_TYPES = { // 木冰同时免疫+散射=无敌; 狂暴免疫属性不能克制召唤物
-  fairy: {
+  evilFairy: {
     name: '堕落妖精', hp: 60, spd: 1.2, dmg: 6, r: 25, atkCD: 60, atkRange:6*UNIT,
     phases: [
       { hpPct: 1.0,  weak: 'earth',  elemMode: 'thunder', resist: 'ice',   phaseName: '雷',    immune: '',   summon: 'bat', summonCD: 360, spdMult: 1.0 },
-      { hpPct: 0.60, weak: 'wood',   elemMode: 'earth', resist: 'thunder',  phaseName: '土',    immune: '',   summon: 'tree',     summonCD: 300, spdMult: 1.2 }, 
-      { hpPct: 0.20, weak: '',  resist: '',   phaseName: '狂暴',     elemMode: ['thunder', 'earth'],    immune: ['ice', 'thunder'],   summon: 'wolf',  summonCD: 240, spdMult: 1.5, scatter: true },
+      { hpPct: 0.60, weak: 'wood',   elemMode: 'earth', resist: 'thunder',  phaseName: '土',    immune: '',   summon: 'wolf',     summonCD: 300, spdMult: 1.2 }, 
+      { hpPct: 0.20, weak: '',  resist: '',   phaseName: '狂暴',   elemMode: ['thunder', 'earth'],  immune: ['ice', 'thunder'],  summon: 'iceshard',  summonCD: 240, spdMult: 1.5, scatter: true },
     ],
   },
   golem: {
@@ -418,9 +419,9 @@ const BOSS_TYPES = { // 木冰同时免疫+散射=无敌; 狂暴免疫属性不�
   evilSpirit:{
     name: '腐化树灵', hp: 60, spd: 1, dmg: 10, r: 30, atkCD: 100, atkRange:1*UNIT,
     phases: [
-      { hpPct: 1.0,  weak: 'fire',  elemMode: 'wood',  resist: 'earth', phaseName: '木',  immune: '', summon: 'wolf', summonCD: 360, spdMult: 1.0 },
+      { hpPct: 1.0,  weak: 'fire',  elemMode: 'wood',  resist: 'earth', phaseName: '木',  immune: '', summon: 'tree', summonCD: 360, spdMult: 1.0 },
       { hpPct: 0.70, weak: 'water',  elemMode: 'fire',   resist: 'wood',  phaseName: '火', immune: '',  summon: 'firebug',    summonCD: 300, spdMult: 1.2 },
-      { hpPct: 0.40, weak: '',   resist: '',  phaseName: '狂暴',   elemMode: ['wood', 'fire'],    immune: ['earth', 'wood'], summon: 'tree',   summonCD: 240, spdMult: 1.5 , scatter: false },
+      { hpPct: 0.40, weak: '',   resist: '',  phaseName: '狂暴',   elemMode: ['wood', 'fire'],    immune: ['earth', 'wood'], summon: 'wolf',   summonCD: 240, spdMult: 1.5 , scatter: false },
     ],
   }
 };
@@ -755,6 +756,68 @@ function spawnHealPack() { // 创建血包
     y: Math.min(H - 60, Math.max(60, p.y + Math.sin(ang)*d)),
     r: 10, pulse: 0
   });
+}
+
+// ======================== 波次系统 ========================
+function startNextWave() {
+  G.wave++;
+  G.evacPoint = null;   // 新波次开始，上一波的撤离点必须消失（Boss 波分支 return 前也要清）
+  if (G.wave % BOSS_INTERVAL === 0 && !G.boss) {
+    const bossList = ['evilFairy', 'golem', 'evilSpirit'];
+    const bossType = bossList[(G.wave/3 - 1) % 3];
+    spawnBoss(bossType);
+    G.waveActive = true;
+    G.spawnQueue = [];
+    document.getElementById('wave-tag').textContent = '第'+G.wave+'波 (Boss!)';
+    showFeedback(BOSS_TYPES[bossType].name + ' 出现！', '#f44336');
+    G.shake = 12;
+    return;  // boss出现，不生成其他敌人
+  }
+  const len = WAVE_TABLE.length;
+  const numBoss = Math.floor(G.wave / 3);
+  const table = WAVE_TABLE[(G.wave - numBoss - 1) % len];  // 从0开始,每2波普通有1波boss；三轮/9波后循环
+  G.spawnQueue = [...table];
+  if (G.wave > len + numBoss) { 
+    const extra = G.wave - len - numBoss;  // 9波后每波额外普通敌人:1,2,3,4,……
+    for (let i = 0; i < extra; i++) {
+      G.spawnQueue.push(pick(Object.keys(ENEMY_TYPES)));
+    }
+  }
+  // Add elite monsters in pre-boss waves
+  const cycleWave = (G.wave - 1) % BOSS_INTERVAL + 1;  // 1,2,……
+  for (let i = 0; i < cycleWave; i++) {
+    G.spawnQueue.push('tree');
+  }
+  G.waveActive = true;
+  G.spawnT = 0;
+  document.getElementById('wave-tag').textContent = '第' + G.wave + '波';
+}
+
+function spawnBoss(type) {  // createBoss
+  const t = BOSS_TYPES[type];
+  const hpBonus = (G.wave - BOSS_INTERVAL) / 3 * 10;
+  const ph0 = t.phases[0];
+  G.boss = {
+    type, x: W / 2, y: -60, vx: 0, vy: 0, facing: 0, r: t.r,
+    hp: t.hp + hpBonus, maxHp: t.hp + hpBonus,
+    hitFlash: 0, dmg: t.dmg, spd: t.spd, atkCD: t.atkCD,
+    phaseNO: 0, phaseName: ph0.phaseName, atkRange: t.atkRange,
+    weak: ph0.weak, resist: ph0.resist,
+    immune: ph0.immune, elemMode: ph0.elemMode,
+    summonCD: ph0.summonCD, summonT: ph0.summonCD,
+    moveT: 0, targetX: W/2, targetY: H/2, freezeT: 0, rootT: 0,
+    enrageWeakT: 600, slowStacks: 0, slowT: 0, quakeSlowT: 0,
+  };
+}
+
+function waveComplete() {
+  G.waveActive = false;
+  G.waveCD = 180;
+  for (let i=0; i<2; i++) {
+    spawnCrystal();
+  }
+  showFeedback('第'+G.wave+'波完成！', '#4fc3f7');
+  spawnHealPack();
 }
 
 function addParticles(x, y, color, count, spd, life) {
@@ -1451,68 +1514,6 @@ function showFeedback(text, color) {
   G.fbText = text; G.fbColor = color; G.fdbkT = 60;
 }
 
-// ======================== 波次系统 ========================
-function startNextWave() {
-  G.wave++;
-  G.evacPoint = null;   // 新波次开始，上一波的撤离点必须消失（Boss 波分支 return 前也要清）
-  if (G.wave % BOSS_INTERVAL === 0 && !G.boss) {
-    const bossList = ['fairy', 'golem', 'evilSpirit'];
-    const bossType = bossList[(G.wave/3 - 1) % 3];
-    spawnBoss(bossType);
-    G.waveActive = true;
-    G.spawnQueue = [];
-    document.getElementById('wave-tag').textContent = '第'+G.wave+'波 (Boss!)';
-    showFeedback(BOSS_TYPES[bossType].name + ' 出现！', '#f44336');
-    G.shake = 12;
-    return;  // boss出现，不生成其他敌人
-  }
-  const len = WAVE_TABLE.length;
-  const numBoss = Math.floor(G.wave / 3);
-  const table = WAVE_TABLE[(G.wave - numBoss - 1) % len];  // 从0开始,每2波普通有1波boss；三轮/9波后循环
-  G.spawnQueue = [...table];
-  if (G.wave > len + numBoss) { 
-    const extra = G.wave - len - numBoss;  // 9波后每波额外普通敌人:1,2,3,4,……
-    for (let i = 0; i < extra; i++) {
-      G.spawnQueue.push(pick(Object.keys(ENEMY_TYPES)));
-    }
-  }
-  // Add elite monsters in pre-boss waves
-  const cycleWave = (G.wave - 1) % BOSS_INTERVAL + 1;  // 1,2,……
-  for (let i = 0; i < cycleWave; i++) {
-    G.spawnQueue.push('tree');
-  }
-  G.waveActive = true;
-  G.spawnT = 0;
-  document.getElementById('wave-tag').textContent = '第' + G.wave + '波';
-}
-
-function spawnBoss(type) {  // createBoss
-  const t = BOSS_TYPES[type];
-  const hpBonus = (G.wave - BOSS_INTERVAL) / 3 * 10;
-  const ph0 = t.phases[0];
-  G.boss = {
-    type, x: W / 2, y: -60, vx: 0, vy: 0, facing: 0, r: t.r,
-    hp: t.hp + hpBonus, maxHp: t.hp + hpBonus,
-    hitFlash: 0, dmg: t.dmg, spd: t.spd, atkCD: t.atkCD,
-    phaseNO: 0, phaseName: ph0.phaseName, atkRange: t.atkRange,
-    weak: ph0.weak, resist: ph0.resist,
-    immune: ph0.immune, elemMode: ph0.elemMode,
-    summonCD: ph0.summonCD, summonT: ph0.summonCD,
-    moveT: 0, targetX: W/2, targetY: H/2, freezeT: 0, rootT: 0,
-    enrageWeakT: 600, slowStacks: 0, slowT: 0, quakeSlowT: 0,
-  };
-}
-
-function waveComplete() {
-  G.waveActive = false;
-  G.waveCD = 180;
-  for (let i=0; i<2; i++) {
-    spawnCrystal();
-  }
-  showFeedback('第'+G.wave+'波完成！', '#4fc3f7');
-  spawnHealPack();
-}
-
 // ======================== 输入处理 ========================
 window.addEventListener('keydown', e => {
   G.keys[e.key.toLowerCase()] = true;
@@ -1701,7 +1702,7 @@ function updateEnemy() {
     let dmg = e.dmg;   // const 无法赋值，护盾减伤后抛异常
 
     let target = p;          // findNearestPlayer() 多人联机
-    for (const s of G.treeSpirits) {    // Taunt 嘲讽小怪: target nearest tree spirit
+    for (const s of G.treeSpirits) {    // Taunt 嘲讽小怪: target nearest spirit
       if (dist(e, s) < TAUNT_RANGE) { target = s; break; }
     }
     e.facing = angle(target, e);
@@ -1772,7 +1773,7 @@ function updateEnemy() {
         break;   // 同位置叠放的墙只吃一次
       }
     }
-    if (target != p){      // 碰撞击木灵 Collision with tree spirits 
+    if (target != p){      // 碰撞击木灵 Collision with spirits 
       for (const s of G.treeSpirits) {
         if (dist(e, s) < e.r) {
           s.hp -= dmg;
@@ -1809,7 +1810,7 @@ function onEnemyDeath(e) {
   addParticles(e.x, e.y, ELEMENTS[t.elem].color, 16, 5, 30);
   if (t.elite) {
     for (let i = 0; i < 2; i++) {
-      if (Math.random() < G.boss ? 0.5 : 1) spawnCrystal();
+      spawnCrystal();
     }
   } else if (Math.random() < 0.35) {  // 普通敌人掉落水晶概率
     spawnCrystal();
@@ -1831,12 +1832,6 @@ function updateBoss() {
   const range = b.atkRange;
   const hpPct = b.hp / b.maxHp;
   const len = phases.length;
- // Freeze check 冰冻
-  if (b.freezeT > 0) { 
-    b.freezeT--; 
-    b.atkCD = B.atkCD;
-    return; 
-  }
   // Phase transition 阶段切换
   for (let i = len - 1; i >= 0; i--) {
     if (hpPct <= phases[i].hpPct && b.phaseNO < i) {  
@@ -1870,6 +1865,12 @@ function updateBoss() {
       showFeedback('弱点变化：' + ELEMENTS[b.weak].name + '！', ENRAGE_COLOR);
       addParticles(b.x, b.y, ENRAGE_COLOR, 20, 4, 35);
     }
+  }
+  // Freeze check 冰冻
+  if (b.freezeT > 0) { 
+    b.freezeT--; 
+    b.atkCD = B.atkCD;
+    return; 
   }
   // if (b.slowStacks > 0) { 
   //   if (b.slowT > 0) b.slowT--;
@@ -1996,7 +1997,7 @@ function updateBoss() {
 
 function onBossDeath() {
   const b = G.boss;
-  G.score += Math.max(0, b.hp);
+  G.score += Math.max(0, b.maxHp);
   G.kills++;
   addParticles(b.x, b.y, '#ff6b35', 60, 8, 60);
   addParticles(b.x, b.y, '#ffeb3b', 40, 6, 50);
@@ -2007,14 +2008,14 @@ function onBossDeath() {
   }
   // Spawn evacuation point
   spawnHealPack();
-  G.evacPoint = { x: W - 60, y: H / 2, r: 30, pulse: 0 };
+  G.evacPoint = { x: W - 70, y: H - 70, r: 30, pulse: 0 };   // 屏幕右下角，避开右上暂停与右侧材料栏
   showFeedback('Boss被击败，可提前撤离！', '#4fc3f7');
   G.boss = null;
   G.waveActive = false;
   G.waveCD = 1200; // 间隔/撤离时间
 
   // Adventure level up
-  G.adventureLevel++;
+  G.adventureLevel=100;
   saveAdventureLevel();
   showFeedback('冒险等级提升至 ' + G.adventureLevel + '！', '#ffeb3b');
 
@@ -2580,8 +2581,8 @@ function drawPlayer() {
   const ex = Math.cos(p.facing)*p.r*0.3, ey = Math.sin(p.facing)*p.r*0.2;
   // Eye 
   ctx.beginPath();
-  ctx.arc(p.x+ex-p.r*0.3, p.y+ey-p.r*0.2, 2, 0, TAU);
-  ctx.arc(p.x+ex+p.r*0.3, p.y+ey-p.r*0.2, 2, 0, TAU);
+  ctx.arc(p.x+ex-p.r*0.3, p.y+ey-p.r*0.25, 2, 0, TAU);
+  ctx.arc(p.x+ex+p.r*0.3, p.y+ey-p.r*0.25, 2, 0, TAU);
   // ctx.fillStyle = '#fff';
   ctx.fill();
   // Direction triangle (方向指示：三角形)
@@ -2658,8 +2659,8 @@ function drawBoss() {
   ctx.fillStyle = color;
   ctx.beginPath(); ctx.arc(0, 0, b.r, 0, TAU); ctx.fill();
   ctx.shadowBlur = 0;
-  // Wings (fairy), Crystal spikes (golem) or Corrupted branches (evilSpirit)
-  if (b.type === 'fairy') {
+  // Wings (evilFairy), Crystal spikes (golem) or Corrupted branches (evilSpirit)
+  if (b.type === 'evilFairy') {
     ctx.fillStyle = 'rgba(255,255,255,0.3)';
     ctx.beginPath();
     ctx.ellipse(-b.r*0.8, 0, b.r*0.6, b.r*0.3, -0.4, 0, TAU);
@@ -3344,11 +3345,7 @@ function updateHUD() {
   } else {
     bossBox.classList.add('hidden');
   }
-  // Adventure info
-  const profMax = Math.max(0, ...ELEM_KEYS.map(k => G.proficiency[k] || 0));
-  const advInfo = document.getElementById('adv-info');
-  const adv = '冒险等级 ' + G.adventureLevel + '<br>熟练度 ' + profMax + '/' + PROF_MAX;
-  if (advInfo.innerHTML !== adv) advInfo.innerHTML = adv;
+  // Adventure info 已移除（避免与右下角撤离点重叠）
   // Buff display
   const buffBox = document.getElementById('buff-info');
   let chips = '';
