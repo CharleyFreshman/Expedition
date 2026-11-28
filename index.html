@@ -143,12 +143,15 @@ button:hover{transform:scale(1.05)}
   .btn-sec,.btn-green,.btn-yellow,.btn-red { padding:8px 16px; font-size:13px; }
 }
 /* 移动端材料栏：由 JS 的 IS_MOBILE 加 .is-mobile 决定，media 的 hover/pointer 判定各设备不一致 */
-.is-mobile #mat-bar{
-  top:50%;bottom:auto;left:auto;right:6px;
-  transform:translateY(-50%);flex-direction:column;gap:4px;
+/* 竖屏沿用底部横排（基类），只有横屏才改右侧竖栏 */
+@media (orientation: landscape) {
+  .is-mobile #mat-bar{
+    top:50%;bottom:auto;left:auto;right:6px;
+    transform:translateY(-50%);flex-direction:column;gap:4px;
+  }
 }
-/* 移动端才放大框；网页端保持紧凑 */
-.is-mobile{--mslot:clamp(48px,12vh,72px)}
+/* 移动端才放大框；网页端保持紧凑。竖屏底部横排要同时受 vw 限制，否则 6 格会横向溢出 */
+.is-mobile{--mslot:clamp(44px,min(12vh,14vw),72px)}
 .is-mobile #pause-screen{justify-content:flex-start;padding-top:14vh}
 .is-mobile #pause-screen .btn-row{margin-top:34px}
 @media (orientation:landscape) and (max-height:520px){
