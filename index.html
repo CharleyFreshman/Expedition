@@ -2120,7 +2120,7 @@ function onBossDeath() {
   }
   // Spawn evacuation point
   spawnHealPack();
-  G.evacPoint = { x: 70, y: 104, r: 30, pulse: 0 };   // 左上角，避开顶部血条；右侧留给材料栏、右上留给暂停
+  G.evacPoint = { x: 72, y: 120, r: 20, pulse: 0 };   // 左上角，避开顶部血条；右侧留给材料栏、右上留给暂停
   showFeedback('Boss被击败，可提前撤离！', '#4fc3f7');
   G.boss = null;
   G.waveActive = false;
