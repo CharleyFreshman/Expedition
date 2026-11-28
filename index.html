@@ -10,7 +10,7 @@ body{background:#0a0a14;overflow:hidden;font-family:'Microsoft YaHei',sans-serif
 #canvas{display:block;cursor:crosshair}
 .overlay{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(10,10,20,.93);z-index:100;overflow-y:auto;padding:20px}
 .hidden{display:none!important}
-.overlay h1{font-size:48px;margin-bottom:6px;text-shadow:0 0 20px #4fc3f7;letter-spacing:4px}
+.overlay h1{font-size:clamp(26px,5.5vh,48px);margin-bottom:6px;text-shadow:0 0 20px #4fc3f7;letter-spacing:4px}
 .title-ornament{color:#4fc3f7;font-size:18px;letter-spacing:10px;margin-bottom:10px;opacity:.85;text-shadow:0 0 10px #4fc3f7;user-select:none}
 .title-ornament .sym{display:inline-block;animation:ornPulse 2.4s ease-in-out infinite}
 .title-ornament .sym:nth-child(2n){animation-delay:.4s;color:#ffeb3b}
@@ -18,12 +18,12 @@ body{background:#0a0a14;overflow:hidden;font-family:'Microsoft YaHei',sans-serif
 @keyframes ornPulse{0%,100%{transform:scale(1);opacity:.7}50%{transform:scale(1.35);opacity:1}}
 .subtitle{color:#888;margin-bottom:20px;font-size:24px}
 .panel{background:rgba(30,30,50,.8);border:1px solid #333;border-radius:10px;padding:14px 24px;margin:6px 0;max-width:480px}
-.panel h3{color:#4fc3f7;margin-bottom:6px;font-size:15px}
-.panel p{color:#bbb;font-size:13px;line-height:1.7}
+.panel h3{color:#4fc3f7;margin-bottom:6px;font-size:clamp(12px,2vh,15px)}
+.panel p{color:#bbb;font-size:clamp(11px,1.75vh,14px);line-height:1.7}
 .gesture-icons{display:flex;gap:12px;justify-content:center;margin:8px 0}
 .gi{display:flex;flex-direction:column;align-items:center;font-size:10px;color:#888}
 .gi svg{width:36px;height:36px;margin-bottom:2px}
-button{padding:12px 40px;font-size:18px;color:#fff;background:linear-gradient(135deg,#ff6b35,#f7931e);border:none;border-radius:8px;cursor:pointer;margin-top:16px;transition:transform .2s}
+button{padding:12px 40px;font-size:clamp(14px,2.4vh,18px);color:#fff;background:linear-gradient(135deg,#ff6b35,#f7931e);border:none;border-radius:8px;cursor:pointer;margin-top:16px;transition:transform .2s}
 button:hover{transform:scale(1.05)}
 #hud{position:fixed;inset:0;pointer-events:none;z-index:50}
 #top-bar{position:absolute;top:10px;left:6px;right:52px;display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:nowrap}
@@ -35,12 +35,14 @@ button:hover{transform:scale(1.05)}
 #shield-tag{display:flex;align-items:center;gap:3px;background:rgba(0,0,0,.6);border:1px solid #444;border-radius:5px;padding:1px 7px;font-size:12px;color:#9fa8da;white-space:nowrap}
 .tag{background:rgba(0,0,0,.6);padding:3px 10px;border-radius:5px;font-size:13px;border:1px solid #444}
 #mat-bar{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);display:flex;gap:6px;pointer-events:auto}
-.mslot{width:48px;height:48px;border-radius:8px;background:rgba(0,0,0,.6);border:2px solid #333;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;position:relative;transition:all .15s}
+/* HUD 尺寸随视口高度自适应：--mslot / --ctrl 是唯一尺寸源 */
+:root{--mslot:clamp(28px,6vh,52px);--ctrl:clamp(30px,7vh,52px)}
+.mslot{width:var(--mslot);height:var(--mslot);border-radius:calc(var(--mslot)*.17);background:rgba(0,0,0,.6);border:2px solid #333;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;position:relative;transition:all .15s}
 .mslot.active{border-color:#fff;transform:translateY(-4px);box-shadow:0 0 12px var(--gc)}
 .mslot.empty{opacity:.35}
-.mslot .ico{font-size:18px;line-height:1}
-.mslot .cnt{font-size:11px;color:#ccc;margin-top:1px}
-.mslot .key{position:absolute;top:-2px;right:-2px;font-size:9px;background:#333;border-radius:3px;padding:0 3px;color:#999}
+.mslot .ico{font-size:calc(var(--mslot)*.38);line-height:1}
+.mslot .cnt{font-size:calc(var(--mslot)*.23);color:#ccc;margin-top:1px}
+.mslot .key{position:absolute;top:calc(var(--mslot)*-.05);right:calc(var(--mslot)*-.05);font-size:calc(var(--mslot)*.19);background:#333;border-radius:3px;padding:0 3px;color:#999}
 .is-touch .mslot .key{display:none}   /* 触摸设备兜底：隐藏1-6快捷键数字 */
 @media (pointer:coarse), (hover:none), (max-width:700px){.mslot .key{display:none}}  /* 手机/窄屏兜底 */
 /* 4星法术冷却环：围绕材料框的同元素色细进度环，冷却完为整圈 */
@@ -66,7 +68,7 @@ button:hover{transform:scale(1.05)}
 .quit-confirm{margin-top:14px;padding:12px;background:rgba(244,67,54,.1);border:1px solid #ef5350;border-radius:8px;text-align:center}
 .quit-confirm p{color:#ef5350;font-size:14px;margin-bottom:8px}
 #ctrl-btns{position:absolute;top:10px;right:10px;pointer-events:auto;display:flex;gap:6px}
-.ctrl-btn{width:36px;height:36px;font-size:14px;padding:0;margin:0;background:rgba(0,0,0,.6);border:1px solid #444;border-radius:6px;color:#ccc;cursor:pointer;transition:all .15s}
+.ctrl-btn{width:var(--ctrl);height:var(--ctrl);font-size:calc(var(--ctrl)*.39);padding:0;margin:0;background:rgba(0,0,0,.6);border:1px solid #444;border-radius:6px;color:#ccc;cursor:pointer;transition:all .15s}
 .ctrl-btn:hover{background:rgba(255,255,255,.15);color:#fff}
 .save-msg{margin-top:10px;font-size:14px;color:#66bb6a;text-align:center}
 .save-msg.err{color:#fcbb4c}
@@ -101,49 +103,54 @@ button:hover{transform:scale(1.05)}
   #tag-row{gap:6px}
   #buff-info{max-width:30vw}
   .tag{font-size:11px;padding:2px 6px;white-space:nowrap}
-  /* 材料槽加大触控：右侧竖栏，避开右上暂停与右下撤离点 */
-  #mat-bar{bottom:auto;left:auto;right:max(6px,env(safe-area-inset-right));top:50%;transform:translateY(-50%);flex-direction:column;gap:4px}
-  .mslot{width:42px;height:42px;border-radius:8px}
-  .mslot .ico{font-size:16px}
-  .mslot .cnt{font-size:10px}
+  /* 材料槽尺寸由 --mslot 自适应，这里只管隐藏快捷键数字 */
   .mslot .key{display:none}
   /* 法术反馈缩小 */
   #spell-fb{font-size:22px}
   #hint{display:none}
   /* Boss血条适应 */
   #boss-hp-box{top:max(34px,calc(env(safe-area-inset-top) + 28px));width:60vw;max-width:300px}
-  /* 暂停按钮加大 */
-  .ctrl-btn{width:50px;height:50px;font-size:18px}
+  /* 暂停按钮贴安全区（尺寸由 --ctrl 自适应） */
   #ctrl-btns{top:max(8px,env(safe-area-inset-top));right:max(8px,env(safe-area-inset-right))}
   .stats{font-size:14px}
   .stats span{font-size:16px}
   .quit-confirm p{font-size:13px}
 }
 /* 横屏专用缩放控制 - 强制缩小 */
-@media (hover:none) and (pointer:coarse) and (orientation:landscape) {
+/* 横屏（手机或矮窗口）：不缩放，从标题开始，整页可滚动 */
+@media (orientation:landscape) and (max-height:520px) {
   .overlay {
-    transform: scale(0.10);
-    transform-origin: top center;
-    width: 200%;
-    margin-left: -50%;
-    padding: 20px 30px 30px 30px;
-    overflow-y: auto;
-    max-height: 100vh;
-    padding-top: calc(20px + env(safe-area-inset-top));
+    transform:none;
+    width:100%;
+    margin-left:0;
+    padding:10px 24px 16px;
+    padding-top:max(10px,calc(env(safe-area-inset-top) + 8px));
+    justify-content:flex-start;
+    overflow-y:auto;
+    -webkit-overflow-scrolling:touch;
+    touch-action:pan-y;   /* body 是 touch-action:none，不显式放开会导致横屏无法滑动 */
   }
-  .overlay h1 { font-size: 28px; margin-top: 0; }
-  .subtitle { font-size: 14px; margin-bottom: 8px; }
-  .panel { padding: 8px 16px; margin: 4px 0; }
-  .panel h3 { font-size: 13px; }
-  .panel p { font-size: 12px; line-height: 1.5; }
-  button { padding: 12px 32px; font-size: 15px; margin-top: 8px; }
-  .gi svg { width: 28px; height: 28px; }
-  .gi { font-size: 10px; }
-  /* 横屏高度紧张：材料竖栏贴右上往下排，撤离点留在右下角 */
-  #mat-bar{top:max(64px,calc(env(safe-area-inset-top) + 58px));transform:none;gap:3px}
-  .mslot{width:34px;height:34px;border-radius:6px}
-  .mslot .ico{font-size:14px}
-  .mslot .cnt{font-size:9px}
+  .overlay h1 { font-size:24px; margin-top:0; margin-bottom:2px; }
+  .title-ornament { font-size:12px; letter-spacing:6px; margin-bottom:4px; }
+  .subtitle { font-size:12px; margin-bottom:8px; }
+  .panel { padding:6px 14px; margin:3px 0; max-width:92vw; }
+  .panel h3 { font-size:12px; margin-bottom:3px; }
+  .panel p { font-size:11px; line-height:1.45; }
+  .gesture-icons { gap:8px; margin:4px 0; }
+  .gi svg { width:24px; height:24px; }
+  .gi { font-size:9px; }
+  button { padding:10px 28px; font-size:14px; margin-top:8px; }
+  .btn-sec,.btn-green,.btn-yellow,.btn-red { padding:8px 16px; font-size:13px; }
+}
+/* 移动端材料栏：由 JS 的 IS_MOBILE 加 .is-mobile 决定，media 的 hover/pointer 判定各设备不一致 */
+.is-mobile #mat-bar{
+  top:50%;bottom:auto;left:auto;right:6px;
+  transform:translateY(-50%);flex-direction:column;gap:4px;
+}
+@media (orientation:landscape) and (max-height:520px){
+  .is-mobile #mat-bar{top:64px;bottom:auto;transform:none;gap:3px}
+  /* 矮横屏再压一档，保证 6 格 + 撤离点都放得下 */
+  .is-mobile{--mslot:clamp(26px,6.5vh,40px);--ctrl:clamp(30px,8vh,44px)}
 }
 
 </style>
@@ -203,21 +210,7 @@ button:hover{transform:scale(1.05)}
     <span class="sym">✦</span>
   </div>
   <h1>魔法轨迹 · V1.2 Lite</h1>
-  <p class="subtitle">MAHO EXPEDITION</p>
-
-  <div class="panel" id="ctrl-pc" style="text-align:center;">
-    <h3>操控方式</h3>
-    <p>移动: WASD / 上下左右；施法: 鼠标绘制轨迹；<br>切换材料: 数字1~6或鼠标点击</p>
-  </div>
-
-  <div class="panel" id="ctrl-mobile" style="display:none">
-    <h3>操控方式（横屏以获得最佳体验）</h3>
-    <p>
-      <span style="color:#4fc3f7">左半</span> 摇杆移动<br>
-      <span style="color:#ff6b35">右半</span> 绘制轨迹<br>
-      <span style="color:#66bb6a">底部</span> 点击材料切换元素
-    </p>
-  </div>
+  <p class="subtitle">MAHO TRACE</p>
 
   <div class="panel" style="text-align:center;">
     <div id="adv-display" class="adv-display"></div>
@@ -234,6 +227,20 @@ button:hover{transform:scale(1.05)}
       <b style="color:#b84bf7">雷</b> 克 <b style="color:#ffffff">冰</b> │
       <b style="color:#ffffff">冰</b> 克 <b style="color:#38a4fc">水</b> │
       <b style="color:#65b8fc">水</b> 克 <b style="color:#ff6b35">火</b>
+    </p>
+  </div>
+
+  <div class="panel" id="ctrl-pc" style="text-align:center;">
+    <h3>操控方式</h3>
+    <p>移动: WASD / 上下左右；施法: 鼠标绘制轨迹；<br>切换材料: 数字1~6或鼠标点击</p>
+  </div>
+
+  <div class="panel" id="ctrl-mobile" style="display:none">
+    <h3>操控方式（横屏以获得最佳体验）</h3>
+    <p>
+      <span style="color:#4fc3f7">左半</span> 摇杆移动<br>
+      <span style="color:#ff6b35">右半</span> 绘制轨迹<br>
+      <span style="color:#66bb6a">右侧</span> 点击材料切换元素
     </p>
   </div>
 
@@ -656,6 +663,7 @@ const canvas = document.getElementById('canvas');
 const ctx = canvas.getContext('2d');
 let W=0, H=0;
 const IS_MOBILE = (matchMedia('(hover:none) and (pointer:coarse)').matches) || (navigator.maxTouchPoints > 0 && window.innerWidth < 1024) || ('ontouchstart' in window && window.innerWidth < 1024);
+if (IS_MOBILE) document.documentElement.classList.add('is-mobile');   // 材料栏布局等以它为准
 
 const G = {
   state: 'START',
