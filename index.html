@@ -1426,7 +1426,7 @@ function castSpell(spell) {
     const ex = p.x + Math.cos(ang)*spell.len, ey = p.y + Math.sin(ang)*spell.len;
     G.traceEffects.push({type:'water', x1:p.x, y1:p.y, x2:ex, y2:ey, elem:'water', 
       life:60, color:ELEMENTS['water'].color, width:20 * getBuffWater()});
-    const hitRange = 18 * getBuffWater();
+    const hitRange = 18 * getBuffWater();   // = 视觉宽度，判定半宽与色带半宽一致
     for (const e of G.enemies) {
       if (pointToLineDist(e.x, e.y, p.x, p.y, ex, ey) < e.r + hitRange/2) {
         damageEnemy(e, spell.dmg, 'water'); hitAny = true;
@@ -1443,9 +1443,21 @@ function castSpell(spell) {
     const target = findNearestEnemy(p.x, p.y, totalLen);
     let ang = angle(target, p);
     const perp = ang + Math.PI/2;
+    const offsets = [maxOffset, -maxOffset, 0];
+    // 形状不变，但整体横移，让最近敌人的中心正好落在线形上（否则折点的 ±0.3 单位偏移会让它擦空）
+    if (target) {
+      const cs = Math.cos(ang), sn = Math.sin(ang), ux = Math.cos(perp), uy = Math.sin(perp);
+      const tp = (target.x - p.x) * cs + (target.y - p.y) * sn;      // 目标沿轴向的距离
+      const tOff = (target.x - p.x) * ux + (target.y - p.y) * uy;    // 目标横向偏移
+      const u = Math.max(0, Math.min(1, tp / totalLen)) * 3;         // 落在第几段（0~3）
+      const i0 = Math.floor(u), f = u - i0;
+      const a0 = i0 === 0 ? 0 : offsets[i0-1];
+      const a1 = i0 >= 3 ? offsets[2] : offsets[i0];
+      const corr = tOff - (a0 + (a1 - a0) * f);
+      for (let i = 0; i < 3; i++) offsets[i] += corr;
+    }
     const segs = [];
     let prevX = p.x, prevY = p.y;
-    const offsets = [maxOffset, -maxOffset, 0];
     for (let i=0; i<3; i++) {
       const axisDist = (i+1) * totalLen / 3;
       const nx = p.x + Math.cos(ang)*axisDist + Math.cos(perp)*offsets[i];
@@ -1453,11 +1465,12 @@ function castSpell(spell) {
       segs.push({x1:prevX, y1:prevY, x2:nx, y2:ny});
       prevX = nx; prevY = ny;
     }
+    const tb = getBuffThunder();
     G.traceEffects.push({type:'flash', segs, elem:'thunder', life:30, 
-      color:THUNDER_TINTS.line, width:10});
+      color:THUNDER_TINTS.line, width:12 * tb});
     let hitAny = false;
     const hitSet = new Set();
-    const hitRange = 12 * getBuffThunder();
+    const hitRange = 12 * tb;   // = 视觉宽度，判定半宽与色带半宽一致
     for (const seg of segs) {  // 遍历每一段
       for (const e of G.enemies) {
         if (hitSet.has(e)) continue;
