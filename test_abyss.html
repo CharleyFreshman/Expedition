@@ -3857,15 +3857,20 @@ if (new URLSearchParams(location.search).get('rl') === '1') {
       }
       if (bc.life <= 0) G.beacons.splice(i, 1);
     }
-    // 伽马射线：每 0.25s 结算一次
+    // 伽马射线：每个敌人各自 0.5s 结算一次（扫到即结算，不等全局节拍）
     for (let i = G.gammas.length-1; i >= 0; i--) {
       const g = G.gammas[i];
       if (--g.life <= 0) { G.gammas.splice(i, 1); continue; }
       g.x = G.player.x; g.y = G.player.y; g.ang = G.player.facing;   // 跟随人物转向
-      if (--g.tickT > 0) continue;
-      g.tickT = 15;
-      for (const e of G.enemies) if (inCone(g, e)) damageEnemy(e, g.dmg * buff, 'light');
-      if (G.boss && inCone(g, G.boss)) damageBoss(g.dmg * buff, 'light');
+      if (!g.hit) g.hit = new Map();
+      const fresh = (t) => {
+        const last = g.hit.get(t);
+        if (last !== undefined && G.time - last < 30) return false;
+        g.hit.set(t, G.time);
+        return true;
+      };
+      for (const e of G.enemies) if (inCone(g, e) && fresh(e)) damageEnemy(e, g.dmg * buff, 'light');
+      if (G.boss && inCone(g, G.boss) && fresh(G.boss)) damageBoss(g.dmg * buff, 'light');
     }
     // 浮光蝣：每 12s 一只，上限 5
     let n = 0;
