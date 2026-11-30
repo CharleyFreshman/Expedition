@@ -234,16 +234,20 @@ button:hover{transform:scale(1.05)}
   <div class="panel" style="text-align:center;">
     <h3>元素克制</h3>
     <p>
-      <b style="color:#b84bf7">雷</b> 克 <b style="color:#e6fdff">冰</b> │
-      <b style="color:#e6fdff">冰</b> 克 <b style="color:#ffe082">光</b> │
-      <b style="color:#ffe082">光</b> 克 <b style="color:#b84bf7">雷</b><br>
-      全图漆黑，光只来自中央灯与浮光蝣
+      <b style="color:#ff6b35">火</b> 克 <b style="color:#67f959">木</b> │
+      <b style="color:#67f959">木</b> 克 <b style="color:#dfb705">土</b> │
+      <b style="color:#dfb705">土</b> 克 <b style="color:#b84bf7">雷</b> |
+      <b style="color:#b84bf7">雷</b> 克 <b style="color:#ffe082">光</b><br>
+      <b style="color:#ffe082">光</b> 克 <b style="color:#e6fdff">冰</b> │
+      <b style="color:#e6fdff">冰</b> 克 <b style="color:#38a4fc">水</b>
+      <b style="color:#65b8fc">水</b> 克 <b style="color:#ff6b35">火</b><br>
+      <span style="color:#888">｜全图漆黑，照明只来自光法术与浮光蝣</span>
     </p>
   </div>
 
   <div class="panel" id="ctrl-pc" style="text-align:center;">
     <h3>操控方式</h3>
-    <p>移动: WASD / 上下左右；施法: 鼠标绘制轨迹；<br>切换材料: 数字1~3或鼠标点击</p>
+    <p>移动: WASD / 上下左右；施法: 鼠标绘制轨迹；<br>切换材料: 数字1~7或鼠标点击</p>
   </div>
 
   <div class="panel" id="ctrl-mobile" style="display:none;text-align:center">
@@ -279,7 +283,8 @@ button:hover{transform:scale(1.05)}
     <p>
       <b style="color:#ff6b35">火</b> 投掷 灼烧 │ <b style="color:#67f959">木</b> 选中 束缚<br>
       <b style="color:#dfb705">土</b> 投掷 分裂 │ <b style="color:#b84bf7">雷</b> 折线 远程<br>
-      <b style="color:#e6fdff">冰</b> 投掷 减速 │ <b style="color:#65b8fc">水</b> 线段 近程
+      <b style="color:#e6fdff">冰</b> 投掷 减速 │ <b style="color:#65b8fc">水</b> 线段 近程<br>
+      <b style="color:#ffe082">光</b> 投掷 穿透 沿途留光
     </p>
     <p style="font-size:11px;color:#888">消耗1 · 无冷却</p>
 
@@ -290,7 +295,8 @@ button:hover{transform:scale(1.05)}
       <b style="color:#dfb705">土</b> 城墙守护 弹反敌人<br>
       <b style="color:#b84bf7">雷</b> 选中目标 瞬时伤害<br>
       <b style="color:#e6fdff">冰</b> 冰冻敌人 造成伤害<br>
-      <b style="color:#65b8fc">水</b> 治疗领域 持续回血
+      <b style="color:#65b8fc">水</b> 治疗领域 持续回血<br>
+      <b style="color:#ffe082">光</b> 灯塔 入圈即伤 持续60s
     </p>
     <p style="font-size:11px;color:#888">消耗2 · 无冷却</p>
 
@@ -298,7 +304,8 @@ button:hover{transform:scale(1.05)}
     <p>
       <b style="color:#ff6b35">火</b> 增伤 扩大范围 | <b style="color:#67f959">木</b> 增伤 治愈造物<br>
       <b style="color:#dfb705">土</b> 增伤 护盾加固 | <b style="color:#b84bf7">雷</b> 增伤 加量加速<br>
-      <b style="color:#e6fdff">冰</b> 增伤 强化控制 | <b style="color:#65b8fc">水</b> 增伤 治疗加成
+      <b style="color:#e6fdff">冰</b> 增伤 强化控制 | <b style="color:#65b8fc">水</b> 增伤 治疗加成<br>
+      <b style="color:#ffe082">光</b> 增伤 照明+30s 自身生光
     </p>
     <p style="font-size:11px;color:#888">消耗2 · 冷却3s · 持续10s · 击败Boss后解锁</p>
 
@@ -306,7 +313,8 @@ button:hover{transform:scale(1.05)}
     <p>
       <b style="color:#ff6b35">火</b> 远程锁定目标 │ <b style="color:#67f959">木</b> 嘲讽输出控制<br>
       <b style="color:#dfb705">土</b> 四段范围伤害 │ <b style="color:#b84bf7">雷</b> 八段连锁伤害<br>
-      <b style="color:#e6fdff">冰</b> 叠层高额爆发 │ <b style="color:#65b8fc">水</b> 持续伤害牵引
+      <b style="color:#e6fdff">冰</b> 叠层高额爆发 │ <b style="color:#65b8fc">水</b> 持续伤害牵引<br>
+      <b style="color:#ffe082">光</b> 伽玛射线 15°扇形 持续5s
     </p>
     <p style="font-size:11px;color:#888">消耗4 · 冷却6s · 击败Boss后解锁</p>
   </div>
@@ -1116,9 +1124,9 @@ function tryCastSpell(gestureType) {
 
 function castEpicSpell(spell) {
   const p = G.player;
-  if (spell.type === 'gamma') {   // 伽马射线：正前方 15° 扇形，5s，每 0.5s 2 伤
+  if (spell.type === 'gamma') {   // 伽马射线：随人物转向的 15° 扇形，5s，每 0.5s 2 伤
     G.gammas.push({ x:p.x, y:p.y, ang:p.facing, r:spell.len, half:spell.radian/2,
-                    dmg:spell.dmg, life:spell.dur, tickT:0 });
+                    dmg:spell.dmg, life:spell.dur, tickT:0, follow:true });
     return true;
   }
   // 选中类4星（火/雷）无有效目标时施法失败：由 tryCastSpell 返还材料与冷却并提示
@@ -1675,7 +1683,7 @@ function showFeedback(text, color) {
 window.addEventListener('keydown', e => {
   G.keys[e.key.toLowerCase()] = true;
   const n = parseInt(e.key);
-  if (n >= 1 && n <= 6) selectMaterial(ELEM_KEYS[n-1]);
+  if (n >= 1 && n <= ELEM_KEYS.length) selectMaterial(ELEM_KEYS[n-1]);
 });
 window.addEventListener('keyup', e => { G.keys[e.key.toLowerCase()] = false; });
 
@@ -3853,6 +3861,7 @@ if (new URLSearchParams(location.search).get('rl') === '1') {
     for (let i = G.gammas.length-1; i >= 0; i--) {
       const g = G.gammas[i];
       if (--g.life <= 0) { G.gammas.splice(i, 1); continue; }
+      g.x = G.player.x; g.y = G.player.y; g.ang = G.player.facing;   // 跟随人物转向
       if (--g.tickT > 0) continue;
       g.tickT = 30;
       for (const e of G.enemies) if (inCone(g, e)) damageEnemy(e, g.dmg * buff, 'light');
