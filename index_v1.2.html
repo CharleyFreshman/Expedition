@@ -37,15 +37,16 @@ button:hover{transform:scale(1.05)}
 #hp-group{display:flex;align-items:center;gap:6px}
 #shield-tag{display:flex;align-items:center;gap:3px;background:rgba(0,0,0,.6);border:1px solid #444;border-radius:5px;padding:1px 7px;font-size:12px;color:#9fa8da;white-space:nowrap}
 .tag{background:rgba(0,0,0,.6);padding:3px 10px;border-radius:5px;font-size:13px;border:1px solid #444}
-#mat-bar{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);display:flex;gap:6px;pointer-events:auto}
+#mat-bar{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);display:flex;gap:6px;pointer-events:auto;
+  --n:6;--slot:min(var(--mslot),calc((100vw - 28px - (var(--n) - 1) * 6px) / var(--n)))}   /* 元素再多也不横向溢出 */
 /* HUD 尺寸随视口高度自适应：--mslot / --ctrl 是唯一尺寸源 */
-:root{--mslot:clamp(40px,6vh,52px);--ctrl:clamp(27px,5.6vh,45px)}
-.mslot{width:var(--mslot);height:var(--mslot);border-radius:calc(var(--mslot)*.17);background:rgba(0,0,0,.6);border:2px solid #333;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;position:relative;transition:all .15s}
+:root{--mslot:clamp(40px,6vh,52px);--ctrl:clamp(24px,min(5.6vh,6.5vw),45px)}
+.mslot{width:var(--slot);height:var(--slot);border-radius:calc(var(--slot)*.17);background:rgba(0,0,0,.6);border:2px solid #333;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;position:relative;transition:all .15s}
 .mslot.active{border-color:#fff;transform:translateY(-4px);box-shadow:0 0 12px var(--gc)}
 .mslot.empty{opacity:.35}
-.mslot .ico{font-size:calc(var(--mslot)*.38);line-height:1}
-.mslot .cnt{font-size:calc(var(--mslot)*.23);color:#ccc;margin-top:1px}
-.mslot .key{position:absolute;top:calc(var(--mslot)*-.05);right:calc(var(--mslot)*-.05);font-size:calc(var(--mslot)*.19);background:#333;border-radius:3px;padding:0 3px;color:#999}
+.mslot .ico{font-size:calc(var(--slot)*.38);line-height:1}
+.mslot .cnt{font-size:calc(var(--slot)*.23);color:#ccc;margin-top:1px}
+.mslot .key{position:absolute;top:calc(var(--slot)*-.05);right:calc(var(--slot)*-.05);font-size:calc(var(--slot)*.19);background:#333;border-radius:3px;padding:0 3px;color:#999}
 .is-touch .mslot .key{display:none}   /* 触摸设备兜底：隐藏1-6快捷键数字 */
 @media (pointer:coarse), (hover:none), (max-width:700px){.mslot .key{display:none}}  /* 手机/窄屏兜底 */
 /* 4星法术冷却环：围绕材料框的同元素色细进度环，冷却完为整圈 */
@@ -233,8 +234,8 @@ button:hover{transform:scale(1.05)}
     <h3>元素克制</h3>
     <p>
       <b style="color:#ff6b35">火</b> 克 <b style="color:#67f959">木</b> │
-      <b style="color:#67f959">木</b> 克 <b style="color:#fdd835">土</b> │
-      <b style="color:#fdd835">土</b> 克 <b style="color:#b84bf7">雷</b><br>
+      <b style="color:#67f959">木</b> 克 <b style="color:#ffd103">土</b> │
+      <b style="color:#ffd103">土</b> 克 <b style="color:#b84bf7">雷</b><br>
       <b style="color:#b84bf7">雷</b> 克 <b style="color:#ffffff">冰</b> │
       <b style="color:#ffffff">冰</b> 克 <b style="color:#38a4fc">水</b> │
       <b style="color:#65b8fc">水</b> 克 <b style="color:#ff6b35">火</b>
@@ -278,7 +279,7 @@ button:hover{transform:scale(1.05)}
     <h3>1星法术（直线·单体）</h3>
     <p>
       <b style="color:#ff6b35">火</b> 投掷 灼烧 │ <b style="color:#67f959">木</b> 选中 束缚<br>
-      <b style="color:#fdd835">土</b> 投掷 分裂 │ <b style="color:#b84bf7">雷</b> 折线 远程<br>
+      <b style="color:#ffd103">土</b> 投掷 分裂 │ <b style="color:#b84bf7">雷</b> 折线 远程<br>
       <b style="color:#e6fdff">冰</b> 投掷 减速 │ <b style="color:#65b8fc">水</b> 线段 近程
     </p>
     <p style="font-size:11px;color:#888">消耗1 · 无冷却</p>
@@ -287,7 +288,7 @@ button:hover{transform:scale(1.05)}
     <p>
       <b style="color:#ff6b35">火</b> 扇形区域 高额伤害<br>
       <b style="color:#67f959">木</b> 召唤木灵 嘲讽输出<br>
-      <b style="color:#fdd835">土</b> 城墙守护 弹反敌人<br>
+      <b style="color:#ffd103">土</b> 城墙守护 弹反敌人<br>
       <b style="color:#b84bf7">雷</b> 选中目标 瞬时伤害<br>
       <b style="color:#e6fdff">冰</b> 冰冻敌人 造成伤害<br>
       <b style="color:#65b8fc">水</b> 治疗领域 持续回血
@@ -297,7 +298,7 @@ button:hover{transform:scale(1.05)}
     <h3>3星法术（折线·增益）</h3>
     <p>
       <b style="color:#ff6b35">火</b> 增伤 扩大范围 | <b style="color:#67f959">木</b> 增伤 治愈造物<br>
-      <b style="color:#fdd835">土</b> 增伤 护盾加固 | <b style="color:#b84bf7">雷</b> 增伤 加量加速<br>
+      <b style="color:#ffd103">土</b> 增伤 护盾加固 | <b style="color:#b84bf7">雷</b> 增伤 加量加速<br>
       <b style="color:#e6fdff">冰</b> 增伤 强化控制 | <b style="color:#65b8fc">水</b> 增伤 治疗加成
     </p>
     <p style="font-size:11px;color:#888">消耗2 · 冷却3s · 持续10s · 击败Boss后解锁</p>
@@ -305,7 +306,7 @@ button:hover{transform:scale(1.05)}
     <h3>4星法术（Z形·史诗）</h3>
     <p>
       <b style="color:#ff6b35">火</b> 远程锁定目标 │ <b style="color:#67f959">木</b> 嘲讽输出控制<br>
-      <b style="color:#fdd835">土</b> 四段范围伤害 │ <b style="color:#b84bf7">雷</b> 八段连锁伤害<br>
+      <b style="color:#ffd103">土</b> 四段范围伤害 │ <b style="color:#b84bf7">雷</b> 八段连锁伤害<br>
       <b style="color:#e6fdff">冰</b> 叠层高额爆发 │ <b style="color:#65b8fc">水</b> 持续伤害牵引
     </p>
     <p style="font-size:11px;color:#888">消耗4 · 冷却6s · 击败Boss后解锁</p>
@@ -336,7 +337,7 @@ const UNIT = 100; // 1单位 = 100像素
 const ELEMENTS = {  // 元素图标
   fire:    { name:'火', color:'#ff6b35', icon:'\u{1F525}' },
   wood:    { name:'木', color:'#67f959', icon:'\u{1F33F}' },
-  earth:   { name:'土', color:'#fdd835', icon:'🟨' },
+  earth:   { name:'土', color:'#ffd103', icon:'🟨' },
   thunder: { name:'雷', color:'#b84bf7', icon:'\u26A1' },
   ice:     { name:'冰', color:'#e6fdff', icon:'\u2744' },
   water:   { name:'水', color:'#65b8fc', icon:'\u{1F4A7}' },
@@ -1279,7 +1280,7 @@ function updateEpicZones() {
             addFloatText(G.boss.x, G.boss.y - G.boss.r - 20, '减速', '#81d4fa');
           }
         }
-        addParticles(z.x + rand(-hw, hw), z.y + rand(-hw, hw), '#fdd835', 6, 4, 20);
+        addParticles(z.x + rand(-hw, hw), z.y + rand(-hw, hw), '#ffd103', 6, 4, 20);
         z.times--; z.tickT = z.atkCD;
         spawnQuakeCracks(z);
         z.flashT = 30;
@@ -1310,7 +1311,7 @@ function updateEpicZones() {
       }
     }
     if (z.life <= 0) {
-      addParticles(z.x, z.y, z.kind === 'quake' ? '#fdd835' : '#38a4fc', 12, 3, 30);
+      addParticles(z.x, z.y, z.kind === 'quake' ? '#ffd103' : '#38a4fc', 12, 3, 30);
       G.epicZones.splice(i, 1);
     }
   }
@@ -1875,7 +1876,7 @@ function updateEnemy() {
       if (e.x > w.x-hw-e.r && e.x < w.x+hw+e.r && e.y > w.y-hw-e.r && e.y < w.y+hw+e.r) {
         w.hp -= dmg;
         damageEnemy(e, 1, 'earth');
-        addParticles(e.x, e.y, '#fdd835', 6, 4, 15);
+        addParticles(e.x, e.y, '#ffd103', 6, 4, 15);
         const dx = e.x - w.x, dy = e.y - w.y;  // 指向被减向量e
         const ang = Math.atan2(dy, dx);
         if (Math.abs(dx) > Math.abs(dy)) {  // 弹反
@@ -2073,7 +2074,7 @@ function updateBoss() {
       if (b.x > w.x-hw-b.r && b.x < w.x+hw+b.r && b.y > w.y-hw-b.r && b.y < w.y+hw+b.r) {
         w.hp -= dmg;
         damageBoss(1, 'earth');
-        addParticles(b.x, b.y, '#fdd835', 6, 4, 15);
+        addParticles(b.x, b.y, '#ffd103', 6, 4, 15);
         const dx = b.x - w.x, dy = b.y - w.y;  // 指向被减向量 b
         const ang = Math.atan2(dy, dx);
         if (Math.abs(dx) > Math.abs(dy)) {  // 弹反
@@ -2919,7 +2920,7 @@ function drawEpicZones() {
       if (z.flashT > 0) {
         const hw = z.size / 2;
         ctx.globalAlpha = a * 0.2 * (z.flashT / 30);
-        ctx.fillStyle = '#fdd835';
+        ctx.fillStyle = '#ffd103';
         ctx.fillRect(z.x - hw, z.y - hw, z.size, z.size);
       }
       for (const c of z.cracks || []) {
@@ -3391,6 +3392,7 @@ function updateEpicRings() {  // 4星冷却环：进度 = 1 - cd/总CD；就绪=
 function buildMaterialUI() {
   const bar = document.getElementById('mat-bar');
   bar.innerHTML = '';
+  bar.style.setProperty('--n', ELEM_KEYS.length);   // 材料框按元素数等比缩，7 元素也不溢出
   for (const k in mslotByElem) delete mslotByElem[k];
   epicRingV = {};
   ELEM_KEYS.forEach((k, i) => {
