@@ -235,8 +235,8 @@ button:hover{transform:scale(1.05)}
     <h3>元素克制</h3>
     <p>
       <b style="color:#ff6b35">火</b> 克 <b style="color:#67f959">木</b> │
-      <b style="color:#67f959">木</b> 克 <b style="color:#ffd103">土</b> │
-      <b style="color:#ffd103">土</b> 克 <b style="color:#b84bf7">雷</b><br>
+      <b style="color:#67f959">木</b> 克 <b style="color:#dfb705">土</b> │
+      <b style="color:#dfb705">土</b> 克 <b style="color:#b84bf7">雷</b><br>
       <b style="color:#b84bf7">雷</b> 克 <b style="color:#ffffff">冰</b> │
       <b style="color:#ffffff">冰</b> 克 <b style="color:#38a4fc">水</b> │
       <b style="color:#65b8fc">水</b> 克 <b style="color:#ff6b35">火</b>
@@ -280,7 +280,7 @@ button:hover{transform:scale(1.05)}
     <h3>1星法术（直线·单体）</h3>
     <p>
       <b style="color:#ff6b35">火</b> 投掷 灼烧 │ <b style="color:#67f959">木</b> 选中 束缚<br>
-      <b style="color:#ffd103">土</b> 投掷 分裂 │ <b style="color:#b84bf7">雷</b> 折线 远程<br>
+      <b style="color:#dfb705">土</b> 投掷 分裂 │ <b style="color:#b84bf7">雷</b> 折线 远程<br>
       <b style="color:#e6fdff">冰</b> 投掷 减速 │ <b style="color:#65b8fc">水</b> 线段 近程
     </p>
     <p style="font-size:11px;color:#888">消耗1 · 无冷却</p>
@@ -289,7 +289,7 @@ button:hover{transform:scale(1.05)}
     <p>
       <b style="color:#ff6b35">火</b> 扇形区域 高额伤害<br>
       <b style="color:#67f959">木</b> 召唤木灵 嘲讽输出<br>
-      <b style="color:#ffd103">土</b> 城墙守护 弹反敌人<br>
+      <b style="color:#dfb705">土</b> 城墙守护 弹反敌人<br>
       <b style="color:#b84bf7">雷</b> 选中目标 瞬时伤害<br>
       <b style="color:#e6fdff">冰</b> 冰冻敌人 造成伤害<br>
       <b style="color:#65b8fc">水</b> 治疗领域 持续回血
@@ -299,7 +299,7 @@ button:hover{transform:scale(1.05)}
     <h3>3星法术（折线·增益）</h3>
     <p>
       <b style="color:#ff6b35">火</b> 增伤 扩大范围 | <b style="color:#67f959">木</b> 增伤 治愈造物<br>
-      <b style="color:#ffd103">土</b> 增伤 护盾加固 | <b style="color:#b84bf7">雷</b> 增伤 加量加速<br>
+      <b style="color:#dfb705">土</b> 增伤 护盾加固 | <b style="color:#b84bf7">雷</b> 增伤 加量加速<br>
       <b style="color:#e6fdff">冰</b> 增伤 强化控制 | <b style="color:#65b8fc">水</b> 增伤 治疗加成
     </p>
     <p style="font-size:11px;color:#888">消耗2 · 冷却3s · 持续10s · 击败Boss后解锁</p>
@@ -307,7 +307,7 @@ button:hover{transform:scale(1.05)}
     <h3>4星法术（Z形·史诗）</h3>
     <p>
       <b style="color:#ff6b35">火</b> 远程锁定目标 │ <b style="color:#67f959">木</b> 嘲讽输出控制<br>
-      <b style="color:#ffd103">土</b> 四段范围伤害 │ <b style="color:#b84bf7">雷</b> 八段连锁伤害<br>
+      <b style="color:#dfb705">土</b> 四段范围伤害 │ <b style="color:#b84bf7">雷</b> 八段连锁伤害<br>
       <b style="color:#e6fdff">冰</b> 叠层高额爆发 │ <b style="color:#65b8fc">水</b> 持续伤害牵引
     </p>
     <p style="font-size:11px;color:#888">消耗4 · 冷却6s · 击败Boss后解锁</p>
@@ -338,7 +338,7 @@ const UNIT = 100; // 1单位 = 100像素
 const ELEMENTS = {  // 元素图标
   fire:    { name:'火', color:'#ff6b35', icon:'\u{1F525}' },
   wood:    { name:'木', color:'#67f959', icon:'\u{1F33F}' },
-  earth:   { name:'土', color:'#ffd103', icon:'🟨' },
+  earth:   { name:'土', color:'#dfb705', icon:'🟨' },
   thunder: { name:'雷', color:'#b84bf7', icon:'\u26A1' },
   ice:     { name:'冰', color:'#e6fdff', icon:'\u2744' },
   water:   { name:'水', color:'#65b8fc', icon:'\u{1F4A7}' },
@@ -1281,7 +1281,7 @@ function updateEpicZones() {
             addFloatText(G.boss.x, G.boss.y - G.boss.r - 20, '减速', '#81d4fa');
           }
         }
-        addParticles(z.x + rand(-hw, hw), z.y + rand(-hw, hw), '#ffd103', 6, 4, 20);
+        addParticles(z.x + rand(-hw, hw), z.y + rand(-hw, hw), '#dfb705', 6, 4, 20);
         z.times--; z.tickT = z.atkCD;
         spawnQuakeCracks(z);
         z.flashT = 30;
@@ -1312,7 +1312,7 @@ function updateEpicZones() {
       }
     }
     if (z.life <= 0) {
-      addParticles(z.x, z.y, z.kind === 'quake' ? '#ffd103' : '#38a4fc', 12, 3, 30);
+      addParticles(z.x, z.y, z.kind === 'quake' ? '#dfb705' : '#38a4fc', 12, 3, 30);
       G.epicZones.splice(i, 1);
     }
   }
@@ -1877,7 +1877,7 @@ function updateEnemy() {
       if (e.x > w.x-hw-e.r && e.x < w.x+hw+e.r && e.y > w.y-hw-e.r && e.y < w.y+hw+e.r) {
         w.hp -= dmg;
         damageEnemy(e, 1, 'earth');
-        addParticles(e.x, e.y, '#ffd103', 6, 4, 15);
+        addParticles(e.x, e.y, '#dfb705', 6, 4, 15);
         const dx = e.x - w.x, dy = e.y - w.y;  // 指向被减向量e
         const ang = Math.atan2(dy, dx);
         if (Math.abs(dx) > Math.abs(dy)) {  // 弹反
@@ -2075,7 +2075,7 @@ function updateBoss() {
       if (b.x > w.x-hw-b.r && b.x < w.x+hw+b.r && b.y > w.y-hw-b.r && b.y < w.y+hw+b.r) {
         w.hp -= dmg;
         damageBoss(1, 'earth');
-        addParticles(b.x, b.y, '#ffd103', 6, 4, 15);
+        addParticles(b.x, b.y, '#dfb705', 6, 4, 15);
         const dx = b.x - w.x, dy = b.y - w.y;  // 指向被减向量 b
         const ang = Math.atan2(dy, dx);
         if (Math.abs(dx) > Math.abs(dy)) {  // 弹反
@@ -2872,7 +2872,16 @@ function drawProjectiles(ally) {   // ally=true 仅友方 / false 仅敌方 / �
     const color = pr.ally ? ELEMENTS[pr.elem].color : '#689f38';
     ctx.fillStyle = color;
     ctx.shadowColor = color; ctx.shadowBlur = 10;
-    if (pr.ally && pr.elem === 'ice') {   // 1星冰锥：菱形尖头朝速度方向
+    if (pr.ally && pr.elem === 'earth') {   // 1星碎石弹：正方形，随飞行方向转
+      const h = pr.r * 1;
+      ctx.save();
+      ctx.translate(pr.x, pr.y);
+      ctx.rotate(pr.ang || 0);
+      ctx.beginPath();
+      ctx.rect(-h, -h, h * 2, h * 2);
+      ctx.fill();
+      ctx.restore();
+    } else if (pr.ally && pr.elem === 'ice') {   // 1星冰锥：菱形尖头朝速度方向
       const a = pr.r * 2.25;
       ctx.save();
       ctx.translate(pr.x, pr.y);
@@ -2921,7 +2930,7 @@ function drawEpicZones() {
       if (z.flashT > 0) {
         const hw = z.size / 2;
         ctx.globalAlpha = a * 0.2 * (z.flashT / 30);
-        ctx.fillStyle = '#ffd103';
+        ctx.fillStyle = '#dfb705';
         ctx.fillRect(z.x - hw, z.y - hw, z.size, z.size);
       }
       for (const c of z.cracks || []) {
