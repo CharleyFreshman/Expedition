@@ -399,7 +399,7 @@ const Epic_SPELLS = [
   { id:'earth_zig',   name:'地崩山摧',        elem:'earth',   gesture:'ZIGZAG', cost:4, cd:360, type:'quake',    dmg:4, times:4, size:4*UNIT, atkCD:120 },
   { id:'thunder_zig', name:'雷の呼吸·柒之型', elem:'thunder',  gesture:'ZIGZAG', cost:4, cd:360, type:'zigzag', dmg:6, atkRange:3*UNIT, maxJumps:8, atkCD:30 },
   { id:'ice_zig',     name:'绝对零度',        elem:'ice',     gesture:'ZIGZAG', cost:4, cd:360, type:'blizzard', dmg:4, radius:2.5*UNIT, freezeMon:4*60, freezeBoss:4*60 },
-  { id:'light_zig',   name:'伽马射线',        elem:'light',   gesture:'ZIGZAG', cost:4, cd:360, type:'gamma',   dmg:2, len:4*UNIT, radian:Math.PI/12, dur:300 },
+  { id:'light_zig',  name:'伽马射线',  elem:'light',  gesture:'ZIGZAG', cost:4, cd:360, type:'gamma',   dmg:2, len:4*UNIT, radian:Math.PI/6, dur:300 },
   { id:'water_zig',   name:'漩涡',           elem:'water',   gesture:'ZIGZAG', cost:4, cd:360, type:'vortex',   dmg:1, dur:600, radius:2.5*UNIT },
 ];
 const Epic_MAP = {};
@@ -3857,13 +3857,13 @@ if (new URLSearchParams(location.search).get('rl') === '1') {
       }
       if (bc.life <= 0) G.beacons.splice(i, 1);
     }
-    // 伽马射线：每 0.5s 结算一次
+    // 伽马射线：每 0.25s 结算一次
     for (let i = G.gammas.length-1; i >= 0; i--) {
       const g = G.gammas[i];
       if (--g.life <= 0) { G.gammas.splice(i, 1); continue; }
       g.x = G.player.x; g.y = G.player.y; g.ang = G.player.facing;   // 跟随人物转向
       if (--g.tickT > 0) continue;
-      g.tickT = 30;
+      g.tickT = 15;
       for (const e of G.enemies) if (inCone(g, e)) damageEnemy(e, g.dmg * buff, 'light');
       if (G.boss && inCone(g, G.boss)) damageBoss(g.dmg * buff, 'light');
     }
