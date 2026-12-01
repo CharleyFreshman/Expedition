@@ -7,15 +7,13 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="manifest" href="manifest.webmanifest">
 <title>魔法轨迹 · V1.2 Lite</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 body{background:#0a0a14;overflow:hidden;font-family:'Microsoft YaHei',sans-serif;color:#fff;touch-action:none}
 #canvas{display:block;cursor:crosshair}
 .overlay{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;background:rgba(10,10,20,.93);z-index:100;overflow-y:auto;padding:20px}
-.overlay > *:first-child{margin-top:auto}
-.overlay > *:last-child{margin-bottom:auto}
+.overlay::before,.overlay::after{content:'';flex:0 0 auto;margin:auto}
 .hidden{display:none!important}
 .overlay h1{font-size:clamp(26px,5.5vh,48px);margin-bottom:6px;text-shadow:0 0 20px #4fc3f7;letter-spacing:4px}
 .title-ornament{color:#4fc3f7;font-size:18px;letter-spacing:10px;margin-bottom:10px;opacity:.85;text-shadow:0 0 10px #4fc3f7;user-select:none}
@@ -99,6 +97,11 @@ button:hover{transform:scale(1.05)}
     max-height:100vh;
     justify-content:flex-start;
   }
+  /* 暂停/结算界面：去掉顶部安全区占位，内容居中 */
+  #pause-screen,#gameover-screen{padding:12px}
+  #pause-screen h1,#gameover-screen h1{font-size:34px}
+  #pause-screen .panel p{font-size:14px}
+  .btn-row{gap:10px;flex-wrap:wrap;justify-content:center}
   /* 矮屏先砍装饰，保证「开启冒险」可见 */
   @media (max-height:720px){
     .title-ornament{display:none}
@@ -3692,8 +3695,9 @@ function loop() {
 document.getElementById('start-btn').addEventListener('click', () => { tryFullscreen(); startGame(); });
 document.getElementById('restart-btn').addEventListener('click', () => { tryFullscreen(); startGame(); });
 
-// 尝试进入真全屏（网页全屏；Android 状态栏仍需系统/WebView 侧隐藏）
+// 只在移动端尝试真全屏；桌面点击不应强制全屏
 function tryFullscreen() {
+  if (!window.matchMedia('(hover:none) and (pointer:coarse)').matches) return;
   const el = document.documentElement;
   if (!document.fullscreenElement && el.requestFullscreen) {
     el.requestFullscreen({ navigationUI: 'hide' }).catch(() => {});
