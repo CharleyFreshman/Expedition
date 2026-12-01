@@ -3833,6 +3833,13 @@ if (new URLSearchParams(location.search).get('rl') === '1') {
 <script>
 /* 深渊覆盖层：由 make/make_abyss.js 生成，勿手改 */
 (() => {
+  // 开局说明
+  const panel = document.createElement('div');
+  panel.className = 'panel';
+  panel.style.textAlign = 'center';
+  panel.innerHTML = '<h3>深渊</h3><p>全图漆黑，照明来自光法术与浮光蝣。</p>';
+  document.getElementById('start-btn').closest('.panel').before(panel);
+
   const LIGHT_CENTER_R = 1 * UNIT;
   const LIGHT_BUG_R = 0.5 * UNIT;
   const GLOW_RATIO = 1.6;    // 渐变半径 = 光圈 × 1.6，外侧留 20% 余光
@@ -4033,7 +4040,7 @@ if (new URLSearchParams(location.search).get('rl') === '1') {
     _startGame();
     G.lights.length = 0; G.beacons.length = 0; G.gammas.length = 0;
     G.glimmerT = 660;   // 开局 1s 后出第一只浮光蝣
-    showFeedback('深渊 · 孤灯', ELEMENTS.light.color);
+    showFeedback('冥河  · 孤灯', ELEMENTS.light.color);
   };
 })();
 </script>
