@@ -211,6 +211,10 @@ button:hover{transform:scale(1.05)}
   .mode-picker{--dia:clamp(44px,min(20vh,24vw),100px);margin:0 auto}
   .mode b{font-size:calc(var(--dia)*.28);letter-spacing:3px}
 }
+/* 去掉法术表后说明偏小，放大到与其他模式页一致 */
+#start-screen .panel{padding:16px 26px;max-width:520px}
+#start-screen .panel h3{font-size:clamp(15px,2.4vh,19px);margin-bottom:8px}
+#start-screen .panel p{font-size:clamp(14px,2.2vh,17px);line-height:1.95}
 </style>
 </head>
 <body>
@@ -282,41 +286,7 @@ button:hover{transform:scale(1.05)}
       </div>
     </div>
 
-    <h3>1星法术（直线·单体）</h3>
-    <p>
-      <b style="color:#ff6b35">火</b> 投掷 灼烧 │ <b style="color:#67f959">木</b> 选中 束缚<br>
-      <b style="color:#dfb705">土</b> 投掷 分裂 │ <b style="color:#b84bf7">雷</b> 折线 远程<br>
-      <b style="color:#e6fdff">冰</b> 投掷 减速 │ <b style="color:#65b8fc">水</b> 线段 近程
-    </p>
-    <p style="font-size:11px;color:#888">消耗1 · 无冷却</p>
-
-    <h3>2星法术（圆形·范围）</h3>
-    <p>
-      <b style="color:#ff6b35">火</b> 扇形区域 高额伤害<br>
-      <b style="color:#67f959">木</b> 召唤木灵 嘲讽输出<br>
-      <b style="color:#dfb705">土</b> 城墙守护 弹反敌人<br>
-      <b style="color:#b84bf7">雷</b> 选中目标 瞬时伤害<br>
-      <b style="color:#e6fdff">冰</b> 冰冻敌人 造成伤害<br>
-      <b style="color:#65b8fc">水</b> 治疗领域 持续回血
-    </p>
-    <p style="font-size:11px;color:#888">消耗2 · 无冷却</p>
-
-    <h3>3星法术（折线·增益）</h3>
-    <p>
-      <b style="color:#ff6b35">火</b> 增伤 扩大范围 | <b style="color:#67f959">木</b> 增伤 治愈造物<br>
-      <b style="color:#dfb705">土</b> 增伤 护盾加固 | <b style="color:#b84bf7">雷</b> 增伤 加量加速<br>
-      <b style="color:#e6fdff">冰</b> 增伤 强化控制 | <b style="color:#65b8fc">水</b> 增伤 治疗加成
-    </p>
-    <p style="font-size:11px;color:#888">消耗2 · 冷却3s · 持续10s · 击败Boss后解锁</p>
-
-    <h3>4星法术（Z形·史诗）</h3>
-    <p>
-      <b style="color:#ff6b35">火</b> 远程锁定目标 │ <b style="color:#67f959">木</b> 嘲讽输出控制<br>
-      <b style="color:#dfb705">土</b> 四段范围伤害 │ <b style="color:#b84bf7">雷</b> 八段连锁伤害<br>
-      <b style="color:#e6fdff">冰</b> 叠层高额爆发 │ <b style="color:#65b8fc">水</b> 持续伤害牵引
-    </p>
-    <p style="font-size:11px;color:#888">消耗4 · 冷却6s · 击败Boss后解锁</p>
-  </div>
+      </div>
 </div>
 <script>
 /* 主界面：只做模式选择，点击后进入对应页面自己显示「开始冒险 / 继续游戏」 */
