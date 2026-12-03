@@ -252,11 +252,11 @@ button:hover{transform:scale(1.05)}
     <p>
       <b style="color:#ff6b35">火</b> 克 <b style="color:#67f959">木</b> │
       <b style="color:#67f959">木</b> 克 <b style="color:#dfb705">土</b> │
-      <b style="color:#dfb705">土</b> 克 <b style="color:#b84bf7">雷</b><br>
-      <b style="color:#b84bf7">雷</b> 克 <b style="color:#e6fdff">冰</b> │
-      <b style="color:#e6fdff">冰</b> 克 <b style="color:#38a4fc">水</b> │
-      <b style="color:#65b8fc">水</b> 克 <b style="color:#ff6b35">火</b><br>
-      <b style="color:#f9fd02">光</b> 与 <b style="color:#b84bf7">雷</b> 互克 <b style="color:#e6fdff">冰</b>：<b style="color:#b84bf7">雷</b> 克 <b style="color:#f9fd02">光</b>，<b style="color:#f9fd02">光</b> 克 <b style="color:#e6fdff">冰</b>
+      <b style="color:#dfb705">土</b> 克 <b style="color:#b84bf7">雷</b> |
+      <b style="color:#b84bf7">雷</b> 克 <b style="color:#f9fd02">光</b><br>
+      <b style="color:#f9fd02">光</b> 克 <b style="color:#e6fdff">冰</b> │
+      <b style="color:#e6fdff">冰</b> 克 <b style="color:#38a4fc">水</b> |
+      <b style="color:#65b8fc">水</b> 克 <b style="color:#ff6b35">火</b>
     </p>
   </div>
 
@@ -299,7 +299,7 @@ button:hover{transform:scale(1.05)}
       <b style="color:#ff6b35">火</b> 投掷 灼烧 │ <b style="color:#67f959">木</b> 选中 束缚<br>
       <b style="color:#dfb705">土</b> 投掷 分裂 │ <b style="color:#b84bf7">雷</b> 折线 远程<br>
       <b style="color:#e6fdff">冰</b> 投掷 减速 │ <b style="color:#65b8fc">水</b> 线段 近程<br>
-      <b style="color:#f9fd02">光</b> 投掷 穿透
+      <b style="color:#f9fd02">光</b> 投掷 穿透 沿途留光
     </p>
     <p style="font-size:11px;color:#888">消耗1 · 无冷却</p>
 
@@ -311,7 +311,7 @@ button:hover{transform:scale(1.05)}
       <b style="color:#b84bf7">雷</b> 选中目标 瞬时伤害<br>
       <b style="color:#e6fdff">冰</b> 冰冻敌人 造成伤害<br>
       <b style="color:#65b8fc">水</b> 治疗领域 持续回血<br>
-      <b style="color:#f9fd02">光</b> 灯塔 入圈即伤 60s
+      <b style="color:#f9fd02">光</b> 入圈即伤 照明60s
     </p>
     <p style="font-size:11px;color:#888">消耗2 · 无冷却</p>
 
@@ -320,7 +320,7 @@ button:hover{transform:scale(1.05)}
       <b style="color:#ff6b35">火</b> 增伤 扩大范围 | <b style="color:#67f959">木</b> 增伤 治愈造物<br>
       <b style="color:#dfb705">土</b> 增伤 护盾加固 | <b style="color:#b84bf7">雷</b> 增伤 加量加速<br>
       <b style="color:#e6fdff">冰</b> 增伤 强化控制 | <b style="color:#65b8fc">水</b> 增伤 治疗加成<br>
-      <b style="color:#f9fd02">光</b> 增伤 照明延长
+      <b style="color:#f9fd02">光</b> 增伤 照明延长 随身照明
     </p>
     <p style="font-size:11px;color:#888">消耗2 · 冷却3s · 持续10s · 击败Boss后解锁</p>
 
@@ -329,7 +329,7 @@ button:hover{transform:scale(1.05)}
       <b style="color:#ff6b35">火</b> 远程锁定目标 │ <b style="color:#67f959">木</b> 嘲讽输出控制<br>
       <b style="color:#dfb705">土</b> 四段范围伤害 │ <b style="color:#b84bf7">雷</b> 八段连锁伤害<br>
       <b style="color:#e6fdff">冰</b> 叠层高额爆发 │ <b style="color:#65b8fc">水</b> 持续伤害牵引<br>
-      <b style="color:#f9fd02">光</b> 扇形持续伤害
+      <b style="color:#f9fd02">光</b> 持续指向伤害
     </p>
     <p style="font-size:11px;color:#888">消耗4 · 冷却6s · 击败Boss后解锁</p>
   </div>
@@ -374,7 +374,7 @@ const THUNDER_TINTS = { line:'#2ec4dd', chain:'#1d4ed8', epic:'#b84bf7' };
 // 2星(圆形CIRCLE)范围法术: 各元素不同效果
 const SPELLS = [
   // 光系：1星光子（穿透） / 2星灯塔（入圈即伤，60s）
-  { id:'light_line',   name:'光子',   elem:'light', gesture:'LINE',   cost:1, type:'photon', dmg:2, r:8, range:3*UNIT },
+  { id:'light_line',   name:'光子',   elem:'light', gesture:'LINE',   cost:1, type:'photon', dmg:2, r:8, range:3*UNIT, lightR:0.75*UNIT, lightLife:120 },
   { id:'light_circle', name:'灯塔',   elem:'light', gesture:'CIRCLE', cost:2, type:'beacon', dmg:3, radius:1*UNIT, dur:60*60 },
   // === LINE (1星) 单体法术 ===
   { id:'fire_line',    name:'火球术',     elem:'fire',    gesture:'LINE', cost:1, type:'projectile',  dmg:2, range:3*UNIT, r:10, splash:true },
@@ -1441,7 +1441,7 @@ function castLight(spell) {   // 返回 true 表示已由光系接管
     G.projectiles.push({
       x:p.x, y:p.y, vx:Math.cos(ang)*6, vy:Math.sin(ang)*6, cost:0,
       dmg:spell.dmg, elem:'light', r:spell.r, pierce:true, life:120,
-      ally:true, hitSet:new Set(), ang,
+      ally:true, hitSet:new Set(), ang, lightR:spell.lightR, lightLife:spell.lightLife, trailT:0,
     });
     return true;
   }
@@ -2758,11 +2758,11 @@ function drawPlayer() {
   ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, TAU); ctx.fill();
   ctx.strokeStyle = '#90caf9'; ctx.lineWidth = 2; ctx.stroke();
   ctx.fillStyle = '#000';
-  const ex = Math.cos(p.facing)*p.r*0.3, ey = Math.sin(p.facing)*p.r*0.2;
+  const ex = Math.cos(p.facing)*p.r*0.2, ey = Math.sin(p.facing)*p.r*0.2;
   // Eye 
   ctx.beginPath();
-  ctx.arc(p.x+ex-p.r*0.3, p.y+ey-p.r*0.25, 2, 0, TAU);
-  ctx.arc(p.x+ex+p.r*0.3, p.y+ey-p.r*0.25, 2, 0, TAU);
+  ctx.arc(p.x+ex-p.r*0.3, p.y+ey-p.r*0.3, 2, 0, TAU);
+  ctx.arc(p.x+ex+p.r*0.3, p.y+ey-p.r*0.3, 2, 0, TAU);
   // ctx.fillStyle = '#fff';
   ctx.fill();
   // Direction triangle (方向指示：三角形)
@@ -3834,6 +3834,10 @@ if (new URLSearchParams(location.search).get('rl') === '1') {
   }
 
   function updateLightSystems() {
+    for (const pr of G.projectiles) {   // 光子拖尾照明
+      if (!pr.lightR) continue;
+      if ((pr.trailT = (pr.trailT || 0) + 1) % 8 === 0) addLightUp(pr.x, pr.y, pr.lightR, pr.lightLife);
+    }
     for (let i = G.lights.length-1; i >= 0; i--) {
       const L = G.lights[i];
       if (L.follow && G.player) { L.x = G.player.x; L.y = G.player.y; }
