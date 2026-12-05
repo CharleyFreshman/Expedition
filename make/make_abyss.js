@@ -4,7 +4,7 @@
 const fs = require('fs');
 const path = require('path');
 const root = path.resolve(__dirname, '..');
-const src = fs.readFileSync(path.join(root, 'index_v1.2.html'), 'utf8');
+const src = fs.readFileSync(path.join(root, 'index_v1.2.html'), 'utf8').replace(/\r\n/g, '\n');
 
 const patches = [
   {

@@ -37,9 +37,9 @@ startScreen = startScreen.replace(/\s*<p class="mode-desc">[^<]*<\/p>/, '');
 // 3.5 去掉「1星法术」及其后的法术说明，主界面只留元素克制/操控/手势
 {
   const s = startScreen.indexOf('<h3>1星法术');
-  const e = startScreen.indexOf('  </div>\n</div>', s);
-  if (s < 0 || e < 0) throw new Error('找不到法术说明区块');
-  startScreen = startScreen.slice(0, s) + startScreen.slice(e);
+  const m = /\s*<\/div>\s*<\/div>/.exec(s < 0 ? '' : startScreen.slice(s));
+  if (s < 0 || !m) throw new Error('找不到法术说明区块');
+  startScreen = startScreen.slice(0, s) + startScreen.slice(s + m.index);
 }
 
 // 4. 菱形样式：奇幻宽衬线加粗发光，格子略大于对角线留一点缝，矮横屏压一档保证四个都装下
