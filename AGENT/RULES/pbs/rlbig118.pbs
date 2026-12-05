@@ -1,0 +1,45 @@
+#!/bin/bash
+#PBS -N rlbig118
+#PBS -q auto_free
+#PBS -l select=1:ncpus=4:mem=16gb
+#PBS -l walltime=06:00:00
+#PBS -j oe
+#PBS -m n
+
+# 口径对齐落盘验证：3 main×fy50hp + 2 旧冻结×tb30_v3（latest 对照臂见 big119）
+ROOT=/scratch/songsifan/rlbig118
+mkdir -p "$ROOT"
+export HOME=/home/svu/songsifan
+GAME=$HOME/game
+NODE=$HOME/soft/node-v20.18.0-linux-x64/bin/node
+cd "$GAME/AGENT/RL" || exit 1
+
+export RL_SEED=1
+export EVAL_N=300
+export RL_SKIP_RANDOM=1
+export RL_STALL=60000
+
+{
+date
+echo "host=$(hostname) node=$($NODE -v 2>&1)"
+md5sum $GAME/test_dev.html $GAME/test_thunder.html $GAME/index_v1.2.html
+md5sum $GAME/test_index_oldfreeze.html $GAME/test_thunder_oldfreeze.html
+md5sum $GAME/AGENT/rl_agent.js $GAME/AGENT/RULES/runs/v_b101_fy50hp_m2.js $GAME/AGENT/RULES/runs/v_tb30_v3.js
+
+echo "===== A_dev_fy50hp_m2 ====="
+RL_SRC=test_dev.html RL_AGENT_SRC=RULES/runs/v_b101_fy50hp_m2.js $NODE train_q_latest.js 0 2>&1 | tee -a $ROOT/big118.log
+
+echo "===== B_thunder_fy50hp_m2 ====="
+RL_SRC=test_thunder.html RL_AGENT_SRC=RULES/runs/v_b101_fy50hp_m2.js $NODE train_q_latest.js 0 2>&1 | tee -a $ROOT/big118.log
+
+echo "===== C_index_fy50hp_m2 ====="
+RL_SRC=index_v1.2.html RL_AGENT_SRC=RULES/runs/v_b101_fy50hp_m2.js $NODE train_q_latest.js 0 2>&1 | tee -a $ROOT/big118.log
+
+echo "===== D_cur_oldfreeze_tb30_v3 ====="
+RL_SRC=test_index_oldfreeze.html RL_AGENT_SRC=RULES/runs/v_tb30_v3.js $NODE train_q_latest.js 0 2>&1 | tee -a $ROOT/big118.log
+
+echo "===== E_thunder_oldfreeze_tb30_v3 ====="
+RL_SRC=test_thunder_oldfreeze.html RL_AGENT_SRC=RULES/runs/v_tb30_v3.js $NODE train_q_latest.js 0 2>&1 | tee -a $ROOT/big118.log
+
+echo "===== DONE $(date) ====="
+} 2>&1 | tee -a $ROOT/big118.log

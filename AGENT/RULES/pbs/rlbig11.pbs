@@ -1,0 +1,27 @@
+#!/bin/bash
+# 11-18 rlbig11：冻结评分 温和 vs 激进 + 普通波自觉强化 对照组（钉 v_1118s）
+#   v_1118s = sp5（sp8→58.2 / sp5→68.4）+ res2 + 木强化灵4 + 碎石1.5x + 冻结温和档
+#   温和（默认）Boss 1.5 / 非Boss 0.4，覆盖 0.9；激进：Boss 1 / 非Boss -1，覆盖 1.5
+#   ens0 = RL_ENHS=0 关闭普通波土系自觉强化
+# 注：之前 wood7/wood9/big10 的 env 组全同值，是 Vanda 上 train_q.js 未更新（映射缺失），本作业已重传
+#PBS -N rlbig11
+#PBS -P personal-songsifan
+#PBS -q auto_free
+#PBS -l select=1:ncpus=4:mem=16gb
+#PBS -l walltime=04:00:00
+#PBS -j oe
+#PBS -o rlbig11.log
+
+export PATH=$HOME/soft/node-v20.18.0-linux-x64/bin:$PATH
+WORK=/scratch/songsifan/rlbig11
+mkdir -p "$WORK"
+cd $HOME/game || exit 1
+
+run() { local tag=$1; local n=$2; shift 2; echo "===== $tag ====="; env RL_SKIP_RANDOM=1 RL_SEED=1 EVAL_N=$n RL_AGENT_SRC=runs/v_1118s.js "$@" node AGENT/RL/train_q.js 0; }
+{
+run fz_mild 150
+run fz_hard 150 RL_FZ=2
+run ens_off 150 RL_ENHS=0
+} >> "$WORK/big11.log" 2>&1
+
+cp -f "$WORK/big11.log" $HOME/game/AGENT/RL/big11.log && echo 已回传 big11.log

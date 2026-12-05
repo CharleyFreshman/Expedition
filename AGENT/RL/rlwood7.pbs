@@ -1,0 +1,26 @@
+#!/bin/bash
+# 11-18 rlwood7：撤离期捡料策略 + 开局强化延迟（钉 v_1118j，sp8 基线，res 默认 1）
+#   A) 撤离期：强化掉落+水晶按距离一起排（就近原则），捡完才回血/回灵；躲弹半径 34→22（只躲要命的一发）
+#   B) 开局缓冲：普通波 4s / Boss 波 2s 内不叠强化（怪还没到，只烧持续时间）
+#   def = 两项都开；ev0 / enh0 = 分别关闭做归因（基线对照 = rlwood6 的 sp8 组，同为 v_1118i/j 默认）
+#PBS -N rlwood7
+#PBS -P personal-songsifan
+#PBS -q auto_free
+#PBS -l select=1:ncpus=4:mem=16gb
+#PBS -l walltime=04:00:00
+#PBS -j oe
+#PBS -o rlwood7.log
+
+export PATH=$HOME/soft/node-v20.18.0-linux-x64/bin:$PATH
+WORK=/scratch/songsifan/rlwood7
+mkdir -p "$WORK"
+cd $HOME/game || exit 1
+
+run() { local tag=$1; local n=$2; shift 2; echo "===== $tag ====="; env RL_SKIP_RANDOM=1 RL_SEED=1 EVAL_N=$n RL_AGENT_SRC=runs/v_1118j.js "$@" node AGENT/RL/train_q.js 0; }
+{
+run def 200
+run ev0 100 RL_EV=0
+run enh0 100 RL_ENHD=0
+} >> "$WORK/wood7.log" 2>&1
+
+cp -f "$WORK/wood7.log" $HOME/game/AGENT/RL/wood7.log && echo 已回传 wood7.log

@@ -1,0 +1,29 @@
+#!/bin/bash
+#PBS -N rlbig90
+#PBS -P personal-songsifan
+#PBS -q auto_free
+#PBS -l select=1:ncpus=4:mem=16gb
+#PBS -l walltime=03:30:00
+#PBS -j oe
+#PBS -o rlbig90.log
+#
+# v2 新表：main 单变量 A/B
+# cur      = 当前 main（0.7~1.1，M=max(bThreat-20,80)）
+# band     = 风筝带 0.8~1.2（其余不动）
+# mthreat  = M=max(bThreat,80)（其余不动）
+export PATH=$HOME/soft/node-v20.18.0-linux-x64/bin:$PATH
+WORK=/scratch/songsifan/rlbig90
+mkdir -p "$WORK"; cd $HOME/game || exit 1
+run() {
+  local tag=$1; local snap=$2
+  echo "===== $tag ====="
+  env RL_SKIP_RANDOM=1 RL_SEED=1 EVAL_N=300 \
+      RL_AGENT_SRC=RULES/runs/$snap RL_SRC=test_thunder.html \
+      node AGENT/RL/train_q_latest.js 0
+}
+{
+  run cur     v_main_cur.js
+  run band    v_main_b0812.js
+  run mthreat v_main_mthreat.js
+} >> "$WORK/big90.log" 2>&1
+cp -f "$WORK/big90.log" $HOME/game/AGENT/RULES/logs/big90.log

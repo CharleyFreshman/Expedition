@@ -1,0 +1,21 @@
+#!/bin/bash
+#PBS -N rlbig72
+#PBS -P personal-songsifan
+#PBS -q auto_free
+#PBS -l select=1:ncpus=4:mem=16gb
+#PBS -l walltime=04:00:00
+#PBS -j oe
+#PBS -o rlbig72.log
+#
+# rlbig71 的 lean 臂秒退：train_q.js 的 mkEl 缺 append，倍速条抛 TypeError
+# 改用 train_q_latest.js 重跑单臂；tb30 已在 big71 跑出 72.7，不再重复
+export PATH=$HOME/soft/node-v20.18.0-linux-x64/bin:$PATH
+WORK=/scratch/songsifan/rlbig72
+mkdir -p "$WORK"; cd $HOME/game || exit 1
+{
+  echo "===== lean ====="
+  env RL_SKIP_RANDOM=1 RL_SEED=1 EVAL_N=300 \
+      RL_AGENT_SRC=RULES/runs/v_1122_lean.js RL_SRC=test_thunder.html \
+      node AGENT/RL/train_q_latest.js 0
+} >> "$WORK/big72.log" 2>&1
+cp -f "$WORK/big72.log" $HOME/game/AGENT/RL/big72.log

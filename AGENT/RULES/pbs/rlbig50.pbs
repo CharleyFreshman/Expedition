@@ -1,0 +1,33 @@
+#!/bin/bash
+#PBS -N rlbig50
+#PBS -P personal-songsifan
+#PBS -q auto_free
+#PBS -l select=1:ncpus=4:mem=16gb
+#PBS -l walltime=04:00:00
+#PBS -j oe
+#PBS -o rlbig50.log
+#
+# 2x2 站位对照（200局快查）；带宽固定 0.8~1.0
+# nd    = v_1119n_nd.js    控制组（原式绝对带宽）
+# k330  = mob 330+r boss 280+r
+# k300  = mob 300+r boss 280+r
+# k330b = mob 330+r boss 310+r
+# k300b = mob 300+r boss 310+r
+export PATH=$HOME/soft/node-v20.18.0-linux-x64/bin:$PATH
+WORK=/scratch/songsifan/rlbig50
+mkdir -p "$WORK"; cd $HOME/game || exit 1
+run() {
+  local tag=$1; local snap=$2
+  echo "===== $tag ====="
+  env RL_SKIP_RANDOM=1 RL_SEED=1 EVAL_N=200 \
+      RL_AGENT_SRC=RULES/runs/$snap RL_SRC=test_thunder.html \
+      node AGENT/RL/train_q.js 0
+}
+{
+  run nd    v_1119n_nd.js
+  run k330  v_1119n_k330.js
+  run k300  v_1119n_k300.js
+  run k330b v_1119n_k330b.js
+  run k300b v_1119n_k300b.js
+} >> "$WORK/big50.log" 2>&1
+cp -f "$WORK/big50.log" $HOME/game/AGENT/RL/big50.log

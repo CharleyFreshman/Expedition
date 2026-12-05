@@ -1,0 +1,44 @@
+#!/bin/bash
+#PBS -N rlbig107
+#PBS -q cpu_parallel
+#PBS -l select=1:ncpus=4:mem=16gb
+#PBS -l walltime=04:00:00
+#PBS -j oe
+#PBS -m n
+
+ROOT=/scratch/songsifan/rlbig107
+cd "$ROOT" || exit 1
+
+# 从 home 同步最新快照
+rsync -a --delete /home/svu/songsifan/game/AGENT ./AGENT/
+rsync -a /home/svu/songsifan/game/test_thunder.html ./
+rsync -a /home/svu/songsifan/game/index_v1.2.html ./
+
+export RL_SRC=test_thunder.html
+export RL_SEED=1
+export EVAL_N=300
+export RL_SKIP_RANDOM=1
+export RL_STALL=60000
+export PATH="/usr/local/bin:/opt/bin:$PATH"
+
+{
+date
+echo "===== base (v_b101_fy50hp_m2) ====="
+cd $ROOT/AGENT/RL
+export RL_AGENT_SRC=RULES/runs/v_b101_fy50hp_m2.js
+node train_q.js 0 2>&1 | tee -a $ROOT/big107.log
+
+echo "===== chain15 ====="
+export RL_AGENT_SRC=RULES/runs/v_b107_chain15.js
+node train_q.js 0 2>&1 | tee -a $ROOT/big107.log
+
+echo "===== panic50 ====="
+export RL_AGENT_SRC=RULES/runs/v_b107_panic50.js
+node train_q.js 0 2>&1 | tee -a $ROOT/big107.log
+
+echo "===== m50 ====="
+export RL_AGENT_SRC=RULES/runs/v_b107_m50.js
+node train_q.js 0 2>&1 | tee -a $ROOT/big107.log
+
+echo "===== DONE $(date) ====="
+} 2>&1 | tee -a $ROOT/big107.log

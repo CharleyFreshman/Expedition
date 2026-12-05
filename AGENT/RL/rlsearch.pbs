@@ -1,0 +1,34 @@
+#!/bin/bash
+# 规则层施法评分搜索：覆盖加成 K×(n−2) 斜率/门槛 × REL 折扣组合，同种子 20 局评估
+# 本地只冒烟，正式网格在 Vanda 跑；日志拷回 AGENT/RL/rlsearch_out.log
+#PBS -N rlsearch
+#PBS -P personal-songsifan
+#PBS -q auto_free
+#PBS -l select=1:ncpus=4:mem=16gb
+#PBS -l walltime=02:00:00
+#PBS -j oe
+#PBS -o rlsearch.log
+
+export PATH=$HOME/soft/node-v20.18.0-linux-x64/bin:$PATH
+WORK=/scratch/songsifan/rlsearch
+mkdir -p "$WORK"
+cd $HOME/game || exit 1
+
+run() {  # $1=标签，其余为透传 env
+  local tag=$1; shift
+  for seed in 1 2; do
+    echo "===== ${tag}_s${seed} ====="
+    env RL_SKIP_RANDOM=1 RL_SEED=$seed EVAL_N=20 "$@" node AGENT/RL/train_q.js 0
+  done
+}
+
+{
+run cov0   RL_COV=0        # 关闭覆盖加成（对照锚点）
+run g4     RL_COV=0.5      RL_COVN=4   # 新默认：散怪不加，n≥4 起加
+run g6     RL_COV=0.5      RL_COVN=6   # 更高聚集门槛
+run k1     RL_COV=1        RL_COVN=4   # 更陡斜率
+run k025   RL_COV=0.25     RL_COVN=4   # 更缓斜率
+run reld   RL_RELD=1                 # fan 0.7 / meteor 0.85 折扣
+} >> "$WORK/search.log" 2>&1
+
+cp -f "$WORK/search.log" $HOME/game/AGENT/RL/rlsearch_out.log && echo "已回传 rlsearch_out.log"

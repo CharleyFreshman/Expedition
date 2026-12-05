@@ -1,0 +1,27 @@
+#!/bin/bash
+#PBS -N rlbig38
+#PBS -P personal-songsifan
+#PBS -q auto_free
+#PBS -l select=1:ncpus=4:mem=16gb
+#PBS -l walltime=04:00:00
+#PBS -j oe
+#PBS -o rlbig38.log
+#
+# v_1120b = 无抵抗系数（dmgMult 只剩 免疫0 / 克制1.5 / 其余1）
+#         + 施法节流随木灵数放慢（12/18 帧 × (1+min(灵,8)/8)，8 只以上半频）
+# 两组各 300：v2 新表（基线 69.5）/ bt3 表（基线 63.4）
+export PATH=$HOME/soft/node-v20.18.0-linux-x64/bin:$PATH
+WORK=/scratch/songsifan/rlbig38
+mkdir -p "$WORK"; cd $HOME/game || exit 1
+run() {
+  local tag=$1; local snap=$2; local src=$3; local n=$4
+  echo "===== $tag ====="
+  env RL_SKIP_RANDOM=1 RL_SEED=1 EVAL_N=$n \
+      RL_AGENT_SRC=RULES/runs/$snap RL_SRC=$src \
+      node AGENT/RL/train_q.js 0
+}
+{
+  run def  v_1120b.js test_thunder.html 300
+  run bt3  v_1120b.js test_thunder_bt3.html 300
+} >> "$WORK/big38.log" 2>&1
+cp -f "$WORK/big38.log" $HOME/game/AGENT/RL/big38.log

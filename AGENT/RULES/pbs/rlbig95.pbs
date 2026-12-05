@@ -1,0 +1,27 @@
+#!/bin/bash
+#PBS -N rlbig95
+#PBS -P personal-songsifan
+#PBS -q auto_free
+#PBS -l select=1:ncpus=4:mem=16gb
+#PBS -l walltime=02:30:00
+#PBS -j oe
+#PBS -o rlbig95.log
+#
+# meteor 免疫修正验证（v2 雷雨表，300 局）
+# cur   = 修正前基线（复跑，与 bit92 cur 对齐）
+# met   = tCover/hits 按 Boss 落点 + 免疫归零
+export PATH=$HOME/soft/node-v20.18.0-linux-x64/bin:$PATH
+WORK=/scratch/songsifan/rlbig95
+mkdir -p "$WORK"; cd $HOME/game || exit 1
+run() {
+  local tag=$1; local snap=$2
+  echo "===== $tag ====="
+  env RL_SKIP_RANDOM=1 RL_SEED=1 EVAL_N=300 \
+      RL_AGENT_SRC=RULES/runs/$snap RL_SRC=test_thunder.html \
+      node AGENT/RL/train_q_latest.js 0
+}
+{
+  run cur RULES/runs/v_b92_cur.js
+  run met RULES/runs/v_b93_met.js
+} >> "$WORK/big95.log" 2>&1
+cp -f "$WORK/big95.log" $HOME/game/AGENT/RULES/logs/big95.log

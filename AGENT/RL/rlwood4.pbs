@@ -1,0 +1,27 @@
+#!/bin/bash
+# 11-18 rlwood4：v_1118f = v_1118d + 停攻改"每只小怪残血(≤30%)且≥1灵贴身"（去硬 gate）
+#   第20波实测木灵数：全部局均值6.74/中位0，有灵局(44%)均值15.3 → 阈值从 6~8 起测
+# RL_SEED=1 · 钉死快照
+#   def 300 = v_1118f 默认（RL_SMOB 15，接近不触发，作对照）
+#   sm6 / sm8 = 停攻阈值
+#PBS -N rlwood4
+#PBS -P personal-songsifan
+#PBS -q auto_free
+#PBS -l select=1:ncpus=4:mem=16gb
+#PBS -l walltime=04:00:00
+#PBS -j oe
+#PBS -o rlwood4.log
+
+export PATH=$HOME/soft/node-v20.18.0-linux-x64/bin:$PATH
+WORK=/scratch/songsifan/rlwood4
+mkdir -p "$WORK"
+cd $HOME/game || exit 1
+
+run() { local tag=$1; local n=$2; shift 2; echo "===== $tag ====="; env RL_SKIP_RANDOM=1 RL_SEED=1 EVAL_N=$n RL_AGENT_SRC=runs/v_1118f.js "$@" node AGENT/RL/train_q.js 0; }
+{
+run def 300
+run sm6 100 RL_SMOB=6
+run sm8 100 RL_SMOB=8
+} >> "$WORK/wood4.log" 2>&1
+
+cp -f "$WORK/wood4.log" $HOME/game/AGENT/RL/wood4.log && echo 已回传 wood4.log

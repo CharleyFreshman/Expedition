@@ -1,0 +1,34 @@
+#!/bin/bash
+#PBS -N rlbig52
+#PBS -P personal-songsifan
+#PBS -q auto_free
+#PBS -l select=1:ncpus=4:mem=16gb
+#PBS -l walltime=04:00:00
+#PBS -j oe
+#PBS -o rlbig52.log
+#
+# 均以 v_1119n_tb30.js（72.7 最佳）为基，各改一处
+# f  = freeze：inReach 几何门 + 温和档         （只隔离门控）
+# fa = freeze：inReach 几何门 + 激进档 +0.5n    （只隔离激进档；fa-f = 激进增量）
+# ns = Boss 波 灵>=5 停召（料全给输出）
+# wc = 水圈门槛 water>=2 → water>1/3 总量
+# wk = 治疗包搜索 620 → 10000
+export PATH=$HOME/soft/node-v20.18.0-linux-x64/bin:$PATH
+WORK=/scratch/songsifan/rlbig52
+mkdir -p "$WORK"; cd $HOME/game || exit 1
+run() {
+  local tag=$1; local snap=$2
+  echo "===== $tag ====="
+  env RL_SKIP_RANDOM=1 RL_SEED=1 EVAL_N=300 \
+      RL_AGENT_SRC=RULES/runs/$snap RL_SRC=test_thunder.html \
+      node AGENT/RL/train_q.js 0
+}
+{
+  run tb30 v_1119n_tb30.js
+  run f    v_1119n_tb30f.js
+  run fa   v_1119n_tb30fa.js
+  run ns   v_1119n_tb30ns.js
+  run wc   v_1119n_tb30wc.js
+  run wk   v_1119n_tb30wk.js
+} >> "$WORK/big52.log" 2>&1
+cp -f "$WORK/big52.log" $HOME/game/AGENT/RL/big52.log

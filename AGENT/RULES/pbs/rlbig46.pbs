@@ -1,0 +1,30 @@
+#!/bin/bash
+#PBS -N rlbig46
+#PBS -P personal-songsifan
+#PBS -q auto_free
+#PBS -l select=1:ncpus=4:mem=16gb
+#PBS -l walltime=04:00:00
+#PBS -j oe
+#PBS -o rlbig46.log
+#
+# 站位带宽比例对照：ideal 公式不变，改径向阈值
+# 带宽 0.2 = [0.8*ideal, ideal]   b02
+# 带宽 0.3 = [0.7*ideal, ideal]   b03
+# 带宽 0.4 = [0.6*ideal, ideal]   b04
+# 三者均含 heal 0.40 对齐 + panic 动态距离
+export PATH=$HOME/soft/node-v20.18.0-linux-x64/bin:$PATH
+WORK=/scratch/songsifan/rlbig46
+mkdir -p "$WORK"; cd $HOME/game || exit 1
+run() {
+  local tag=$1; local snap=$2
+  echo "===== $tag ====="
+  env RL_SKIP_RANDOM=1 RL_SEED=1 EVAL_N=300 \
+      RL_AGENT_SRC=RULES/runs/$snap RL_SRC=test_thunder.html \
+      node AGENT/RL/train_q.js 0
+}
+{
+  run b02 v_1119n_b02.js
+  run b03 v_1119n_b03.js
+  run b04 v_1119n_b04.js
+} >> "$WORK/big46.log" 2>&1
+cp -f "$WORK/big46.log" $HOME/game/AGENT/RL/big46.log

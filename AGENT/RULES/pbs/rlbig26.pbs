@@ -1,0 +1,25 @@
+#!/bin/bash
+# 11-19 rlbig26：碰撞修复（游戏源 test_thunder_v2.html = 新表 + 两处修复，agent 不变 v_1119h）
+#   ① 敌方子弹击中木灵补 life 保护：墙已挡下的死弹不再穿透扣重合木灵的血（玩家早有此保护，木灵漏了）
+#   ② Boss 撞玩家/撞木灵互斥（touchP）：重合时一次撞击只结算一处，原三个独立 if 会同时全扣
+#   口径变更：换游戏源 ≠ 同口径，跨作业只比方向不比绝对值
+#   不覆盖运行中作业的 test_thunder.html，用独立 v2 文件
+#PBS -N rlbig26
+#PBS -P personal-songsifan
+#PBS -q auto_free
+#PBS -l select=1:ncpus=4:mem=16gb
+#PBS -l walltime=02:00:00
+#PBS -j oe
+#PBS -o rlbig26.log
+
+export PATH=$HOME/soft/node-v20.18.0-linux-x64/bin:$PATH
+WORK=/scratch/songsifan/rlbig26
+mkdir -p "$WORK"
+cd $HOME/game || exit 1
+
+run() { local tag=$1; local n=$2; shift 2; echo "===== $tag ====="; env RL_SKIP_RANDOM=1 RL_SEED=1 EVAL_N=$n RL_AGENT_SRC=RULES/runs/v_1119h.js "$@" node AGENT/RL/train_q.js 0; }
+{
+run def 100 RL_SRC=test_thunder_v2.html
+} >> "$WORK/big26.log" 2>&1
+
+cp -f "$WORK/big26.log" $HOME/game/AGENT/RL/big26.log && echo 已回传 big26.log

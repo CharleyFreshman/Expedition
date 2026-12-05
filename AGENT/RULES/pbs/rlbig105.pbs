@@ -1,0 +1,30 @@
+#!/bin/bash
+#PBS -N rlbig105
+#PBS -P personal-songsifan
+#PBS -q auto_free
+#PBS -l select=1:ncpus=4:mem=16gb
+#PBS -l walltime=04:00:00
+#PBS -j oe
+#PBS -o rlbig105.log
+#
+# v_b105_min + 引擎树精索敌一行（test_thunder_tree.html）
+#   a_min  ：min 快照 + 树精页（主臂）
+#   b_best ：best(fy50hp_m2) + 树精页（只隔引擎一行，对照组）
+#   c_minold：min 快照 + 旧页（只隔 agent 改动，对照组）
+export PATH=$HOME/soft/node-v20.18.0-linux-x64/bin:$PATH
+WORK=/scratch/songsifan/rlbig105
+mkdir -p "$WORK"; cd $HOME/game || exit 1
+run() {
+  local tag=$1 agent=$2 page=$3 n=${4:-300}
+  echo "===== $tag ====="
+  env RL_SKIP_RANDOM=1 RL_SEED=1 EVAL_N=$n \
+      RL_AGENT_SRC=$agent RL_SRC=$page \
+      node AGENT/RL/train_q_latest.js 0
+}
+{
+  run smoke_min RULES/runs/v_b105_min.js test_thunder_tree.html 2
+  run a_min     RULES/runs/v_b105_min.js test_thunder_tree.html
+  run b_best    RULES/runs/v_b101_fy50hp_m2.js test_thunder_tree.html
+  run c_minold  RULES/runs/v_b105_min.js test_thunder.html
+} >> "$WORK/big105.log" 2>&1
+cp -f "$WORK/big105.log" $HOME/game/AGENT/RULES/logs/big105.log

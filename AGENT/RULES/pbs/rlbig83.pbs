@@ -1,0 +1,33 @@
+#!/bin/bash
+#PBS -N rlbig83
+#PBS -P personal-songsifan
+#PBS -q auto_free
+#PBS -l select=1:ncpus=4:mem=16gb
+#PBS -l walltime=05:00:00
+#PBS -j oe
+#PBS -o rlbig83.log
+#
+# v3 新表（index_v1.2.html）灵群/躲弹矩阵
+# tb30  = 对照
+# main5 = 最近灵 70 绕 + 单弹躲
+# main7 = 最远灵直穿 + 多弹斥力躲
+# main8 = 最近灵 70 绕 + 多弹斥力躲
+# main9 = 最近灵 100 绕 + 多弹斥力躲
+export PATH=$HOME/soft/node-v20.18.0-linux-x64/bin:$PATH
+WORK=/scratch/songsifan/rlbig83
+mkdir -p "$WORK"; cd $HOME/game || exit 1
+run() {
+  local tag=$1; local snap=$2
+  echo "===== $tag ====="
+  env RL_SKIP_RANDOM=1 RL_SEED=1 EVAL_N=300 \
+      RL_AGENT_SRC=RULES/runs/$snap RL_SRC=index_v1.2.html \
+      node AGENT/RL/train_q_latest.js 0
+}
+{
+  run tb30  v_1119n_tb30.js
+  run main5 v_1122_main5.js
+  run main7 v_1122_main7.js
+  run main8 v_1122_main8.js
+  run main9 v_1122_main9.js
+} >> "$WORK/big83.log" 2>&1
+cp -f "$WORK/big83.log" $HOME/game/AGENT/RL/big83.log

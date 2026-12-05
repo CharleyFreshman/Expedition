@@ -1,0 +1,27 @@
+#!/bin/bash
+#PBS -N rlbig43
+#PBS -P personal-songsifan
+#PBS -q auto_free
+#PBS -l select=1:ncpus=4:mem=16gb
+#PBS -l walltime=04:00:00
+#PBS -j oe
+#PBS -o rlbig43.log
+#
+# 验证节流是否真影响输出：n_nd 基线 vs 全波节流阈值30（v_1119n_t30）
+# 对照组：big32/big33/big35 n_nd 系列 300局 均清波 69.5 ±4.55
+# 改动：无节流 → 全波节流 (1 + min(nsp,30)/30)，nsp=30 才半频
+export PATH=$HOME/soft/node-v20.18.0-linux-x64/bin:$PATH
+WORK=/scratch/songsifan/rlbig43
+mkdir -p "$WORK"; cd $HOME/game || exit 1
+run() {
+  local tag=$1; local snap=$2
+  echo "===== $tag ====="
+  env RL_SKIP_RANDOM=1 RL_SEED=1 EVAL_N=300 \
+      RL_AGENT_SRC=RULES/runs/$snap RL_SRC=test_thunder.html \
+      node AGENT/RL/train_q.js 0
+}
+{
+  run nd   v_1119n_nd.js
+  run t30  v_1119n_t30.js
+} >> "$WORK/big43.log" 2>&1
+cp -f "$WORK/big43.log" $HOME/game/AGENT/RL/big43.log

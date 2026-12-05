@@ -1,0 +1,39 @@
+#!/bin/bash
+# PPO 训练作业：多核并行环境 + 单主线程更新
+# 规划：代码在 $HOME/game（约 10MB），产物与日志落 /scratch（500G 配额），结束拷回 home
+#PBS -N rlppo
+#PBS -P personal-songsifan
+#PBS -q auto_free
+#PBS -l select=1:ncpus=24:mem=48gb
+#PBS -l walltime=06:00:00
+#PBS -j oe
+#PBS -o rlppo.log
+
+export PATH=$HOME/soft/node-v20.18.0-linux-x64/bin:$PATH
+WORK=/scratch/songsifan/ppo
+mkdir -p "$WORK/logs"
+cd $HOME/game || exit 1
+
+# 每次落盘写 scratch：墙钟杀作业也只丢最后一段；策略约 1MB，空间无压力
+export SAVE=$WORK/rl_ppo_policy.js
+export SAVE_EVERY=${SAVE_EVERY:-200}
+export EVAL_EVERY=${EVAL_EVERY:-100}
+export EVAL_N=${EVAL_N:-10}
+
+# 阶段一 bc：行为克隆（教师=完整规则层，λ=1 不退火）
+# 阶段二 ppo：LOAD 上阶段产物，教师 0.3 退火 300 轮
+STAGE=${STAGE:-bc}
+SRC=${RL_SRC:-test_thunder.html}
+ASRC=${RL_AGENT_SRC:-rl_agent.js}
+echo "stage=$STAGE src=$SRC teacher=$ASRC rounds=${ROUNDS:-4000} work=$WORK"
+if [ "$STAGE" = "bc" ]; then
+  RL_SRC=$SRC RL_AGENT_SRC=$ASRC N_ENV=20 ROLLOUT=512 TEACH=1 ANNEAL=99999 ENT=0 LR=5e-4 \
+  LOAD=${LOAD:-} node AGENT/RL/train_ppo.js ${ROUNDS:-4000}
+else
+  RL_SRC=$SRC RL_AGENT_SRC=$ASRC N_ENV=20 ROLLOUT=512 TEACH=0.3 ANNEAL=300 ENT=0.005 LR=3e-4 \
+  LOAD=$SAVE node AGENT/RL/train_ppo.js ${ROUNDS:-4000}
+fi
+
+# 产物拷回 home，scratch 只做工作区
+cp -f "$SAVE" $HOME/game/AGENT/RL/rl_ppo_policy.js && echo "已回传 rl_ppo_policy.js"
+du -sh "$WORK"

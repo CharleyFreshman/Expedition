@@ -2711,11 +2711,11 @@ function drawPlayer() {
   ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, TAU); ctx.fill();
   ctx.strokeStyle = '#90caf9'; ctx.lineWidth = 2; ctx.stroke();
   ctx.fillStyle = '#000';
-  const ex = Math.cos(p.facing)*p.r*0.3, ey = Math.sin(p.facing)*p.r*0.2;
+  const ex = Math.cos(p.facing)*p.r*0.2, ey = Math.sin(p.facing)*p.r*0.2;
   // Eye 
   ctx.beginPath();
-  ctx.arc(p.x+ex-p.r*0.3, p.y+ey-p.r*0.25, 2, 0, TAU);
-  ctx.arc(p.x+ex+p.r*0.3, p.y+ey-p.r*0.25, 2, 0, TAU);
+  ctx.arc(p.x+ex-p.r*0.3, p.y+ey-p.r*0.3, 2, 0, TAU);
+  ctx.arc(p.x+ex+p.r*0.3, p.y+ey-p.r*0.3, 2, 0, TAU);
   // ctx.fillStyle = '#fff';
   ctx.fill();
   // Direction triangle (方向指示：三角形)

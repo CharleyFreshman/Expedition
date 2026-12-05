@@ -1,0 +1,28 @@
+#!/bin/bash
+# 11-19 rlbig29：拆分验证批（c→g 的 -11.7 归因）+ 温和冻结默认
+#   def    = v_1119k   最新全套（温和冻结默认 + 在途去重 + 抵抗进评分 + 留料兜底 + 保水0.4）
+#   nres   = k_nr      回滚 effDmg（mult<1 return 0，恢复抵抗硬跳过）→ 检验「抵抗降分可疑」
+#   nlock  = k_nl      回滚留料兜底（locked → continue 硬锁）→ 检验兜底是否帮倒忙
+#   单变量拆分：def vs nres = 抵抗进评分净效果；def vs nlock = 留料兜底净效果
+#   同源 test_thunder_v2 与 big26/27/28 可比；def 与 big28 差 = 温度冻结默认（激进→温和）
+#PBS -N rlbig29
+#PBS -P personal-songsifan
+#PBS -q auto_free
+#PBS -l select=1:ncpus=4:mem=16gb
+#PBS -l walltime=03:30:00
+#PBS -j oe
+#PBS -o rlbig29.log
+
+export PATH=$HOME/soft/node-v20.18.0-linux-x64/bin:$PATH
+WORK=/scratch/songsifan/rlbig29
+mkdir -p "$WORK"
+cd $HOME/game || exit 1
+
+run() { local tag=$1; local n=$2; local snap=$3; shift 3; echo "===== $tag ====="; env RL_SKIP_RANDOM=1 RL_SEED=1 EVAL_N=$n RL_AGENT_SRC=RULES/runs/$snap "$@" node AGENT/RL/train_q.js 0; }
+{
+run def   100 v_1119k.js    RL_SRC=test_thunder_v2.html
+run nres  100 v_1119k_nr.js  RL_SRC=test_thunder_v2.html
+run nlock 100 v_1119k_nl.js  RL_SRC=test_thunder_v2.html
+} >> "$WORK/big29.log" 2>&1
+
+cp -f "$WORK/big29.log" $HOME/game/AGENT/RL/big29.log && echo 已回传 big29.log

@@ -1,0 +1,30 @@
+#!/bin/bash
+# 11-19 rlbig31：v_1119m 三变体对照（投掷精确化后的三个质疑点）
+#   rel09  = 投掷 REL 0.8 → 0.9（评分已含在途截断，落空折扣放松测一批）
+#   noael  = 删同元素在途去重（原逻辑一发落定才投第二发，节奏被 ~100 帧飞行拖慢）
+#   vdir   = flyDmg 归属改垂距（原 dot>0&距离<300 范围宽，打 A 的弹会误算到 B 头上；
+#            改为弹轨迹穿过目标身体才算该目标在途伤害）
+#   heal04 = v_1119n，idle 波次间隙吃包阈值 0.6 → 0.4（血 ≥40% 不主动吃，留 0.4 应急）
+#   基线 = big30 def(v_1119m 同源 v2)，rel09/noael/vdir 三组单变量，heal04 对 big30
+#PBS -N rlbig31
+#PBS -P personal-songsifan
+#PBS -q auto_free
+#PBS -l select=1:ncpus=4:mem=16gb
+#PBS -l walltime=03:30:00
+#PBS -j oe
+#PBS -o rlbig31.log
+
+export PATH=$HOME/soft/node-v20.18.0-linux-x64/bin:$PATH
+WORK=/scratch/songsifan/rlbig31
+mkdir -p "$WORK"
+cd $HOME/game || exit 1
+
+run() { local tag=$1; local snap=$2; shift 2; echo "===== $tag ====="; env RL_SKIP_RANDOM=1 RL_SEED=1 EVAL_N=100 RL_AGENT_SRC=RULES/runs/$snap RL_SRC=test_thunder_v2.html node AGENT/RL/train_q.js 0; }
+{
+run rel09 v_1119m_rel09.js
+run noael v_1119m_noael.js
+run vdir  v_1119m_vdir.js
+run heal04 v_1119n.js
+} >> "$WORK/big31.log" 2>&1
+
+cp -f "$WORK/big31.log" $HOME/game/AGENT/RL/big31.log && echo 已回传 big31.log

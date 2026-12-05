@@ -1,0 +1,27 @@
+#!/bin/bash
+#PBS -N rlbig51
+#PBS -P personal-songsifan
+#PBS -q auto_free
+#PBS -l select=1:ncpus=4:mem=16gb
+#PBS -l walltime=04:00:00
+#PBS -j oe
+#PBS -o rlbig51.log
+#
+# 普通波节流上限对照：2x vs 3x（boss 波均全速）
+# tb30  = v_1119n_tb30.js   仅普通波 1+min(nsp,30)/30  上限2x   big48 72.7
+# tb60n = v_1119n_tb60n.js  仅普通波 1+min(nsp,60)/30  上限3x
+export PATH=$HOME/soft/node-v20.18.0-linux-x64/bin:$PATH
+WORK=/scratch/songsifan/rlbig51
+mkdir -p "$WORK"; cd $HOME/game || exit 1
+run() {
+  local tag=$1; local snap=$2
+  echo "===== $tag ====="
+  env RL_SKIP_RANDOM=1 RL_SEED=1 EVAL_N=300 \
+      RL_AGENT_SRC=RULES/runs/$snap RL_SRC=test_thunder.html \
+      node AGENT/RL/train_q.js 0
+}
+{
+  run tb30  v_1119n_tb30.js
+  run tb60n v_1119n_tb60n.js
+} >> "$WORK/big51.log" 2>&1
+cp -f "$WORK/big51.log" $HOME/game/AGENT/RL/big51.log

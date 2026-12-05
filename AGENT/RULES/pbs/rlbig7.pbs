@@ -1,0 +1,23 @@
+#!/bin/bash
+# 11-18 rlbig7：躲弹半径 A/B（28 vs 34），其余同 v_1118k
+# 背景：v_1118j（撤离22/战斗34）本地双种子 99/99；改全局 28 后两种子都是 99+早死 → 需 150 局判定
+#PBS -N rlbig7
+#PBS -P personal-songsifan
+#PBS -q auto_free
+#PBS -l select=1:ncpus=4:mem=16gb
+#PBS -l walltime=04:00:00
+#PBS -j oe
+#PBS -o rlbig7.log
+
+export PATH=$HOME/soft/node-v20.18.0-linux-x64/bin:$PATH
+WORK=/scratch/songsifan/rlbig7
+mkdir -p "$WORK"
+cd $HOME/game || exit 1
+
+run() { local tag=$1; local src=$2; local n=$3; echo "===== $tag ====="; env RL_SKIP_RANDOM=1 RL_SEED=1 EVAL_N=$n RL_AGENT_SRC=$src node AGENT/RL/train_q.js 0; }
+{
+run dodge28 runs/v_1118k.js 150
+run dodge34 runs/v_1118l.js 150
+} >> "$WORK/big7.log" 2>&1
+
+cp -f "$WORK/big7.log" $HOME/game/AGENT/RL/big7.log && echo 已回传 big7.log

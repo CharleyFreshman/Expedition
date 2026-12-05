@@ -1,0 +1,26 @@
+#!/bin/bash
+#PBS -N rlbig88
+#PBS -P personal-songsifan
+#PBS -q auto_free
+#PBS -l select=1:ncpus=4:mem=16gb
+#PBS -l walltime=03:30:00
+#PBS -j oe
+#PBS -o rlbig88.log
+#
+# v2 新表（test_thunder.html，新 type 名）：tb30_v3 锚点 + main10 / main11
+export PATH=$HOME/soft/node-v20.18.0-linux-x64/bin:$PATH
+WORK=/scratch/songsifan/rlbig88
+mkdir -p "$WORK"; cd $HOME/game || exit 1
+run() {
+  local tag=$1; local snap=$2
+  echo "===== $tag ====="
+  env RL_SKIP_RANDOM=1 RL_SEED=1 EVAL_N=300 \
+      RL_AGENT_SRC=RULES/runs/$snap RL_SRC=test_thunder.html \
+      node AGENT/RL/train_q_latest.js 0
+}
+{
+  run tb30_v3 v_tb30_v3.js
+  run main10  v_1122_main10.js
+  run main11  v_1122_main11.js
+} >> "$WORK/big88.log" 2>&1
+cp -f "$WORK/big88.log" $HOME/game/AGENT/RULES/logs/big88.log

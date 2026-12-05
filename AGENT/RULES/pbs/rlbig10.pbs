@@ -1,0 +1,25 @@
+#!/bin/bash
+# 11-18 rlbig10：普通波土系自觉强化 的对照组（RL_ENHS=0 关闭该块）
+#   on  = v_1118r 默认（L394 土料≥16 且无土 buff → 先挂土强化）
+#   off = 同快照 RL_ENHS=0
+#   同种子各 150 局；L377 碎石 1.5x 两组都保留
+#PBS -N rlbig10
+#PBS -P personal-songsifan
+#PBS -q auto_free
+#PBS -l select=1:ncpus=4:mem=16gb
+#PBS -l walltime=04:00:00
+#PBS -j oe
+#PBS -o rlbig10.log
+
+export PATH=$HOME/soft/node-v20.18.0-linux-x64/bin:$PATH
+WORK=/scratch/songsifan/rlbig10
+mkdir -p "$WORK"
+cd $HOME/game || exit 1
+
+run() { local tag=$1; local n=$2; shift 2; echo "===== $tag ====="; env RL_SKIP_RANDOM=1 RL_SEED=1 EVAL_N=$n RL_AGENT_SRC=RULES/runs/v_1118r.js "$@" node AGENT/RL/train_q.js 0; }
+{
+run on 150
+run off 150 RL_ENHS=0
+} >> "$WORK/big10.log" 2>&1
+
+cp -f "$WORK/big10.log" $HOME/game/AGENT/RL/big10.log && echo 已回传 big10.log

@@ -1,0 +1,29 @@
+#!/bin/bash
+# 11-18 rlbig12：重做被作废的对照组（Vanda 上 train_q.js 缺 env 映射导致全同值）
+#   钉 v_1118t = 用户默认 sp8 + res2 + 木强化灵4 + 碎石1.5x + 冻结温和档
+#   sp5   = 召灵阈值 8→5（100 vs 100 公平对比，不再拿 300 局比 100 局）
+#   ev0   = 关撤离期就近捡料（躲弹半径回 34、回血排回捡料前）
+#   enh0  = 关开局强化延迟（普通波 4s / Boss 2s）
+#   同种子各 100 局
+#PBS -N rlbig12
+#PBS -P personal-songsifan
+#PBS -q auto_free
+#PBS -l select=1:ncpus=4:mem=16gb
+#PBS -l walltime=04:00:00
+#PBS -j oe
+#PBS -o rlbig12.log
+
+export PATH=$HOME/soft/node-v20.18.0-linux-x64/bin:$PATH
+WORK=/scratch/songsifan/rlbig12
+mkdir -p "$WORK"
+cd $HOME/game || exit 1
+
+run() { local tag=$1; local n=$2; shift 2; echo "===== $tag ====="; env RL_SKIP_RANDOM=1 RL_SEED=1 EVAL_N=$n RL_AGENT_SRC=runs/v_1118t.js "$@" node AGENT/RL/train_q.js 0; }
+{
+run def 100
+run sp5 100 RL_SP2=5
+run ev0 100 RL_EV=0
+run enh0 100 RL_ENHD=0
+} >> "$WORK/big12.log" 2>&1
+
+cp -f "$WORK/big12.log" $HOME/game/AGENT/RL/big12.log && echo 已回传 big12.log

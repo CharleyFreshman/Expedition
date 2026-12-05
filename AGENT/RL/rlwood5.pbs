@@ -1,0 +1,27 @@
+#!/bin/bash
+# 11-18 rlwood5：木强化 2x2 网格（钉 v_1118h）
+#   RL_WWOOD = 强化所需木料（2/4）· RL_WCHEV = 所需灵数（4/6）
+# 依据：第20波木料均值 3.22 / 中位 3（峰值 2~3），而强化门槛 WWOOD=4 → 木强化从来没放出来；
+#       有灵局木灵均值 15.3，"灵多料空" 导致 Boss 战差 10~40% 血
+#PBS -N rlwood5
+#PBS -P personal-songsifan
+#PBS -q auto_free
+#PBS -l select=1:ncpus=4:mem=16gb
+#PBS -l walltime=04:00:00
+#PBS -j oe
+#PBS -o rlwood5.log
+
+export PATH=$HOME/soft/node-v20.18.0-linux-x64/bin:$PATH
+WORK=/scratch/songsifan/rlwood5
+mkdir -p "$WORK"
+cd $HOME/game || exit 1
+
+run() { local tag=$1; local n=$2; shift 2; echo "===== $tag ====="; env RL_SKIP_RANDOM=1 RL_SEED=1 EVAL_N=$n RL_AGENT_SRC=runs/v_1118h.js "$@" node AGENT/RL/train_q.js 0; }
+{
+run w2s4 100 RL_WWOOD=2 RL_WCHEV=4
+run w2s6 100 RL_WWOOD=2 RL_WCHEV=6
+run w4s4 100 RL_WWOOD=4 RL_WCHEV=4
+run w4s6 100 RL_WWOOD=4 RL_WCHEV=6
+} >> "$WORK/wood5.log" 2>&1
+
+cp -f "$WORK/wood5.log" $HOME/game/AGENT/RL/wood5.log && echo 已回传 wood5.log

@@ -1,0 +1,24 @@
+#!/bin/bash
+# 11-19 rlbig24：v_1119g 最简修复（留料锁兜底 + 抵抗半伤进评分）
+#   ① effDmg 删 `mult<1 return 0`：抵抗 0.5 半伤进评分（原来被硬跳过，容忍抵抗从未生效），免疫照旧提前 return 0
+#   ② 留料锁/保水锁命中不淘汰，进 bestL 低优先候选，全锁死时兜底施法（该打还是要打）
+#   撤回：big22 的抵抗 0.4 二次降权、big23 的只锁 weak 系方案、big24 首提（缺 effDmg 改动）
+#PBS -N rlbig24
+#PBS -P personal-songsifan
+#PBS -q auto_free
+#PBS -l select=1:ncpus=4:mem=16gb
+#PBS -l walltime=02:00:00
+#PBS -j oe
+#PBS -o rlbig24.log
+
+export PATH=$HOME/soft/node-v20.18.0-linux-x64/bin:$PATH
+WORK=/scratch/songsifan/rlbig24
+mkdir -p "$WORK"
+cd $HOME/game || exit 1
+
+run() { local tag=$1; local n=$2; shift 2; echo "===== $tag ====="; env RL_SKIP_RANDOM=1 RL_SEED=1 EVAL_N=$n RL_AGENT_SRC=RULES/runs/v_1119g.js "$@" node AGENT/RL/train_q.js 0; }
+{
+run def 100
+} >> "$WORK/big24.log" 2>&1
+
+cp -f "$WORK/big24.log" $HOME/game/AGENT/RL/big24.log && echo 已回传 big24.log

@@ -1,0 +1,26 @@
+#!/bin/bash
+#PBS -N rlbig76
+#PBS -P personal-songsifan
+#PBS -q auto_free
+#PBS -l select=1:ncpus=4:mem=16gb
+#PBS -l walltime=04:00:00
+#PBS -j oe
+#PBS -o rlbig76.log
+#
+# tb30 增量：hot = 冻结改滚烫档（Boss 1.5 / 其余 0.5 + 0.5n）
+# tb30 = v_1119n_tb30.js 对照
+export PATH=$HOME/soft/node-v20.18.0-linux-x64/bin:$PATH
+WORK=/scratch/songsifan/rlbig76
+mkdir -p "$WORK"; cd $HOME/game || exit 1
+run() {
+  local tag=$1; local snap=$2
+  echo "===== $tag ====="
+  env RL_SKIP_RANDOM=1 RL_SEED=1 EVAL_N=300 \
+      RL_AGENT_SRC=RULES/runs/$snap RL_SRC=test_thunder.html \
+      node AGENT/RL/train_q_latest.js 0
+}
+{
+  run tb30 v_1119n_tb30.js
+  run hot  v_tb30_hot.js
+} >> "$WORK/big76.log" 2>&1
+cp -f "$WORK/big76.log" $HOME/game/AGENT/RL/big76.log

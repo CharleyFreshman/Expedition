@@ -1,0 +1,27 @@
+#!/bin/bash
+# 11-18 rlbig15：用户新改动（钉 v_1118w）
+#   改动 1：碎石加权体积门槛 18 → 20（L399，可 RL_EARTHR 调）
+#   改动 2：普通波土系自觉强化整块注释掉（L416 起）
+#   其余默认沿用 big14：sp5、开局延迟关、res2、木强化灵4
+#   组：def 150（新改动）/ r18 100（复现旧门槛 18）/ sp8 100（sp 复验）
+#PBS -N rlbig15
+#PBS -P personal-songsifan
+#PBS -q auto_free
+#PBS -l select=1:ncpus=4:mem=16gb
+#PBS -l walltime=04:00:00
+#PBS -j oe
+#PBS -o rlbig15.log
+
+export PATH=$HOME/soft/node-v20.18.0-linux-x64/bin:$PATH
+WORK=/scratch/songsifan/rlbig15
+mkdir -p "$WORK"
+cd $HOME/game || exit 1
+
+run() { local tag=$1; local n=$2; shift 2; echo "===== $tag ====="; env RL_SKIP_RANDOM=1 RL_SEED=1 EVAL_N=$n RL_AGENT_SRC=RULES/runs/v_1118w.js "$@" node AGENT/RL/train_q.js 0; }
+{
+run def 150
+run r18 100 RL_EARTHR=18
+run sp8 100 RL_SP2=8
+} >> "$WORK/big15.log" 2>&1
+
+cp -f "$WORK/big15.log" $HOME/game/AGENT/RL/big15.log && echo 已回传 big15.log

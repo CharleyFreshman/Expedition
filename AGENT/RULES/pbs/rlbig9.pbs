@@ -1,0 +1,25 @@
+#!/bin/bash
+# 11-18 rlbig9：碎石打大怪加权（1.5x）+ 土系自觉强化的 A/B
+#   q = 当前 rl_agent.js（含 L377 土投掷 r>18 ×1.5，普通波只在土料≥16 且无土 buff 时挂土强化）
+#   o = 同默认但不含该行（res2 + 灵4 已确认基线）
+#   同种子各 100 局直接比
+#PBS -N rlbig9
+#PBS -P personal-songsifan
+#PBS -q auto_free
+#PBS -l select=1:ncpus=4:mem=16gb
+#PBS -l walltime=04:00:00
+#PBS -j oe
+#PBS -o rlbig9.log
+
+export PATH=$HOME/soft/node-v20.18.0-linux-x64/bin:$PATH
+WORK=/scratch/songsifan/rlbig9
+mkdir -p "$WORK"
+cd $HOME/game || exit 1
+
+run() { local tag=$1; local n=$2; shift 2; echo "===== $tag ====="; env RL_SKIP_RANDOM=1 RL_SEED=1 EVAL_N=$n "$@" node AGENT/RL/train_q.js 0; }
+{
+run earthw 100 RL_AGENT_SRC=RULES/runs/v_1118q.js
+run base 100 RL_AGENT_SRC=RULES/runs/v_1118o.js
+} >> "$WORK/big9.log" 2>&1
+
+cp -f "$WORK/big9.log" $HOME/game/AGENT/RL/big9.log && echo 已回传 big9.log

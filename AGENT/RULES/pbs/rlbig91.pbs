@@ -1,0 +1,35 @@
+#!/bin/bash
+#PBS -N rlbig91
+#PBS -P personal-songsifan
+#PBS -q auto_free
+#PBS -l select=1:ncpus=4:mem=16gb
+#PBS -l walltime=03:30:00
+#PBS -j oe
+#PBS -o rlbig91.log
+#
+# v2 新表 test_thunder.html：v_main_b0812 基（72.4）单变量回旧
+# b0812  = 基（锚点以下最近）
+# r100   = 断料块回旧：最近灵 + pen 过滤 + 100 锚点绕行（vs 当前最远灵直穿）
+# fnogate= 冻结去掉 inReach 门（boss 一定 1.5）
+# chain01= chain 覆盖 0.2→0.1*n
+# in40   = inReach spirit/wall/+10→+40
+# water2 = 水圈门槛 water>=4→>=2
+export PATH=$HOME/soft/node-v20.18.0-linux-x64/bin:$PATH
+WORK=/scratch/songsifan/rlbig91
+mkdir -p "$WORK"; cd $HOME/game || exit 1
+run() {
+  local tag=$1; local snap=$2
+  echo "===== $tag ====="
+  env RL_SKIP_RANDOM=1 RL_SEED=1 EVAL_N=300 \
+      RL_AGENT_SRC=RULES/runs/$snap RL_SRC=test_thunder.html \
+      node AGENT/RL/train_q_latest.js 0
+}
+{
+  run b0812  v_main_b0812.js
+  run r100   v_b1_r100.js
+  run fnogate v_b2_fnogate.js
+  run chain01 v_b3_chain01.js
+  run in40   v_b4_inreach40.js
+  run water2 v_b5_water2.js
+} >> "$WORK/big91.log" 2>&1
+cp -f "$WORK/big91.log" $HOME/game/AGENT/RULES/logs/big91.log

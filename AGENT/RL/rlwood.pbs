@@ -1,0 +1,29 @@
+#!/bin/bash
+# 木灵相关改进搜参（新表、各 100 局、RL_SEED=1）：晚留料 SP2>8 + 强化阈值 3/8 复验
+# 锚点 = rlbig 的 base_new（SP2=8 晚留起点 / WCHEV=6，300 局）；早留料 SP2=3/6 已判劣不测。
+#PBS -N rlwood
+#PBS -P personal-songsifan
+#PBS -q auto_free
+#PBS -l select=1:ncpus=4:mem=16gb
+#PBS -l walltime=03:00:00
+#PBS -j oe
+#PBS -o rlwood.log
+
+export PATH=$HOME/soft/node-v20.18.0-linux-x64/bin:$PATH
+WORK=/scratch/songsifan/rlwood
+mkdir -p "$WORK"
+cd $HOME/game || exit 1
+
+run() {  # $1=标签，其余透传 env
+  local tag=$1; shift
+  echo "===== $tag ====="
+  env RL_SKIP_RANDOM=1 RL_SEED=1 EVAL_N=100 "$@" node AGENT/RL/train_q.js 0
+}
+{
+run sp10 RL_SP2=10      # 晚留料：10 灵才开始留 4
+run sp12 RL_SP2=12      # 更晚：12 灵才留
+run w3   RL_WCHEV=3     # 3 灵就放木强化（20局 74.8，100 局复验）
+run w8   RL_WCHEV=8     # 8 灵才放（20局 45.0，100 局复验）
+} >> "$WORK/wood.log" 2>&1
+
+cp -f "$WORK/wood.log" $HOME/game/AGENT/RL/rlwood_out.log && echo 已回传 rlwood_out.log

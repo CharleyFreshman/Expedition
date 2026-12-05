@@ -1,0 +1,30 @@
+#!/bin/bash
+# 最初配置（REL 分档 + 0.55 + 冻结 + 0.15n + 0.2n）为基准：
+# 改进各 300 局 + 新旧表对照 300 局。RL_SEED=1；EVAL_CAP/挂死默认 60000 容忍长局。
+#PBS -N rlbig
+#PBS -P personal-songsifan
+#PBS -q auto_free
+#PBS -l select=1:ncpus=4:mem=16gb
+#PBS -l walltime=06:00:00
+#PBS -j oe
+#PBS -o rlbig.log
+
+export PATH=$HOME/soft/node-v20.18.0-linux-x64/bin:$PATH
+WORK=/scratch/songsifan/rlbig
+mkdir -p "$WORK"
+cd $HOME/game || exit 1
+
+run() {  # $1=标签，其余透传 env
+  local tag=$1; shift
+  echo "===== $tag ====="
+  env RL_SKIP_RANDOM=1 RL_SEED=1 EVAL_N=300 "$@" node AGENT/RL/train_q.js 0
+}
+{
+run base_new                                  # 最初配置 · 新表
+run ng6      RL_AGENT_SRC=RULES/runs/v_ng6.js       # 四星门槛 n<6 + 扇 0.8
+run chain    RL_AGENT_SRC=RULES/runs/v_chain.js     # 雷链按全场可弹目标计数
+run ng6chain RL_AGENT_SRC=RULES/runs/v_ng6chain.js  # 两项合并
+run base_old RL_SRC=test_thunder_legacy.html  # 最初配置 · 旧表
+} >> "$WORK/big.log" 2>&1
+
+cp -f "$WORK/big.log" $HOME/game/AGENT/RL/rlbig_out.log && echo 已回传 rlbig_out.log

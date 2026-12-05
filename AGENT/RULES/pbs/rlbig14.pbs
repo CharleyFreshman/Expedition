@@ -1,0 +1,28 @@
+#!/bin/bash
+# 11-18 rlbig14：确认新默认（钉 v_1118v）
+#   依据 big12（同快照 v_1118t，各 100 局同种子）：
+#     sp8 52.2 vs sp5 64.4  → sp 默认改回 5（第三次一致：68.4/62.1/64.4 均优于 sp8）
+#     开局强化延迟 开 52.2 vs 关 62.0 → 延迟有害，默认改为关闭（RL_ENHD=1 才开）
+#     ev0 52.2 与 def 完全一致 → RL_EV 只改了躲弹半径，撤离期无子弹，实际无效
+#   本作业：def 150（新默认）+ enhd1 100（复开延迟）+ sp8 100（复验）
+#PBS -N rlbig14
+#PBS -P personal-songsifan
+#PBS -q auto_free
+#PBS -l select=1:ncpus=4:mem=16gb
+#PBS -l walltime=04:00:00
+#PBS -j oe
+#PBS -o rlbig14.log
+
+export PATH=$HOME/soft/node-v20.18.0-linux-x64/bin:$PATH
+WORK=/scratch/songsifan/rlbig14
+mkdir -p "$WORK"
+cd $HOME/game || exit 1
+
+run() { local tag=$1; local n=$2; shift 2; echo "===== $tag ====="; env RL_SKIP_RANDOM=1 RL_SEED=1 EVAL_N=$n RL_AGENT_SRC=RULES/runs/v_1118v.js "$@" node AGENT/RL/train_q.js 0; }
+{
+run def 150
+run enhd1 100 RL_ENHD=1
+run sp8 100 RL_SP2=8
+} >> "$WORK/big14.log" 2>&1
+
+cp -f "$WORK/big14.log" $HOME/game/AGENT/RL/big14.log && echo 已回传 big14.log

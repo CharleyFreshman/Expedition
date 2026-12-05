@@ -1,0 +1,25 @@
+#!/bin/bash
+#PBS -N rlbig60
+#PBS -P personal-songsifan
+#PBS -q auto_free
+#PBS -l select=1:ncpus=4:mem=16gb
+#PBS -l walltime=04:00:00
+#PBS -j oe
+#PBS -o rlbig60.log
+#
+# 风筝带 0.9~1.1（主文件现版）
+export PATH=$HOME/soft/node-v20.18.0-linux-x64/bin:$PATH
+WORK=/scratch/songsifan/rlbig60
+mkdir -p "$WORK"; cd $HOME/game || exit 1
+run() {
+  local tag=$1; local snap=$2
+  echo "===== $tag ====="
+  env RL_SKIP_RANDOM=1 RL_SEED=1 EVAL_N=300 \
+      RL_AGENT_SRC=RULES/runs/$snap RL_SRC=test_thunder.html \
+      node AGENT/RL/train_q_latest.js 0
+}
+{
+  run tb30   v_1119n_tb30.js
+  run band   v_1121_band.js
+} >> "$WORK/big60.log" 2>&1
+cp -f "$WORK/big60.log" $HOME/game/AGENT/RL/big60.log

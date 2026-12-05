@@ -1,0 +1,28 @@
+#!/bin/bash
+#PBS -N rlbig37
+#PBS -P personal-songsifan
+#PBS -q auto_free
+#PBS -l select=1:ncpus=4:mem=16gb
+#PBS -l walltime=04:00:00
+#PBS -j oe
+#PBS -o rlbig37.log
+#
+# 第三张 Boss 表（README 顶部那份）：相对 v2 只改 5 行 Boss 数值/召唤物
+#   fairy spd 1.0→1.2、r 30→25、狂暴召唤 iceshard→spirit
+#   golem atkCD 60→80、狂暴召唤 spirit→bat
+#   evilSpirit spd 1.2→1、dmg 6→10、r 25→30、atkCD 90→100
+# 同一规则打 300 局，与 v2 新表 69.5 / 旧表（big36）对照 → 看 Boss 强度敏感度
+export PATH=$HOME/soft/node-v20.18.0-linux-x64/bin:$PATH
+WORK=/scratch/songsifan/rlbig37
+mkdir -p "$WORK"; cd $HOME/game || exit 1
+run() {
+  local tag=$1; local snap=$2; local n=$3
+  echo "===== $tag ====="
+  env RL_SKIP_RANDOM=1 RL_SEED=1 EVAL_N=$n \
+      RL_AGENT_SRC=RULES/runs/$snap RL_SRC=test_thunder_bt3.html \
+      node AGENT/RL/train_q.js 0
+}
+{
+  run bt3 v_1119n_nd.js 300
+} >> "$WORK/big37.log" 2>&1
+cp -f "$WORK/big37.log" $HOME/game/AGENT/RL/big37.log

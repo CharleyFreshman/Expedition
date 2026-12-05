@@ -1,0 +1,25 @@
+#!/bin/bash
+# 11-18 rlbig6：确认 Boss 战留料（钉 v_1118g，与 rlbig5 同快照）
+# rlbig5 150局：res0 64.2 / res2 70.7（+6.5，当前最高）
+#   res2 300 = 确认；res3 / res4 = 探趋势上界
+#PBS -N rlbig6
+#PBS -P personal-songsifan
+#PBS -q auto_free
+#PBS -l select=1:ncpus=4:mem=16gb
+#PBS -l walltime=04:00:00
+#PBS -j oe
+#PBS -o rlbig6.log
+
+export PATH=$HOME/soft/node-v20.18.0-linux-x64/bin:$PATH
+WORK=/scratch/songsifan/rlbig6
+mkdir -p "$WORK"
+cd $HOME/game || exit 1
+
+run() { local tag=$1; local n=$2; shift 2; echo "===== $tag ====="; env RL_SKIP_RANDOM=1 RL_SEED=1 EVAL_N=$n RL_AGENT_SRC=RULES/runs/v_1118g.js "$@" node AGENT/RL/train_q.js 0; }
+{
+run res2 300 RL_RES=2
+run res3 150 RL_RES=3
+run res4 150 RL_RES=4
+} >> "$WORK/big6.log" 2>&1
+
+cp -f "$WORK/big6.log" $HOME/game/AGENT/RL/big6.log && echo 已回传 big6.log

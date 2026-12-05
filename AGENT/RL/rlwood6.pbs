@@ -1,0 +1,29 @@
+#!/bin/bash
+# 11-18 rlwood6：先验 sp 影响，再跑木强化 2x2（钉 v_1118i = 当前 rl_agent.js，sp 默认 8）
+# 本地同种子 40 有效局：sp5 → 木灵中位 0 / 木料中位 3；sp8 → 木灵中位 11 / 木料中位 4
+#   早死率 sp5 43.7% vs sp8 39.4%（不显著）→ 召唤条件不是早死根因，但决定强化门槛能否达到
+#   sp5 100 / sp8 100 = 召唤条件 A/B；w2s4 w2s6 w4s4 w4s6 各 100 = 木料 2/4 × 灵数 4/6
+#PBS -N rlwood6
+#PBS -P personal-songsifan
+#PBS -q auto_free
+#PBS -l select=1:ncpus=4:mem=16gb
+#PBS -l walltime=04:00:00
+#PBS -j oe
+#PBS -o rlwood6.log
+
+export PATH=$HOME/soft/node-v20.18.0-linux-x64/bin:$PATH
+WORK=/scratch/songsifan/rlwood6
+mkdir -p "$WORK"
+cd $HOME/game || exit 1
+
+run() { local tag=$1; local n=$2; shift 2; echo "===== $tag ====="; env RL_SKIP_RANDOM=1 RL_SEED=1 EVAL_N=$n RL_AGENT_SRC=runs/v_1118i.js "$@" node AGENT/RL/train_q.js 0; }
+{
+run sp5 100 RL_SP2=5
+run sp8 100 RL_SP2=8
+run w2s4 100 RL_SP2=8 RL_WWOOD=2 RL_WCHEV=4
+run w2s6 100 RL_SP2=8 RL_WWOOD=2 RL_WCHEV=6
+run w4s4 100 RL_SP2=8 RL_WWOOD=4 RL_WCHEV=4
+run w4s6 100 RL_SP2=8 RL_WWOOD=4 RL_WCHEV=6
+} >> "$WORK/wood6.log" 2>&1
+
+cp -f "$WORK/wood6.log" $HOME/game/AGENT/RL/wood6.log && echo 已回传 wood6.log
