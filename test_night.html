@@ -434,29 +434,29 @@ const WAVE_TABLE = [
 
 const BOSS_INTERVAL = 3;
 const ENRAGE_COLOR = '#f500c8'; // boss狂暴配色
-const BOSS_TYPES = { // 木冰同时免疫+散射=无敌; 狂暴免疫属性不能克制召唤物
+const BOSS_TYPES = { // 木冰同时免疫+散射=无敌; 狂暴免疫属性不能等于召唤物属性（掉落）
   evilFairy: {
     name: '堕落妖精', hp: 60, spd: 1.2, dmg: 6, r: 25, atkCD: 60, atkRange:6*UNIT,
     phases: [
-      { hpPct: 1.0,  weak: 'earth',  elemMode: 'thunder', resist: 'ice',   phaseName: '雷',    immune: '',   summon: 'bat', summonCD: 360, spdMult: 1.0 },
-      { hpPct: 0.60, weak: 'wood',   elemMode: 'earth', resist: 'thunder',  phaseName: '土',    immune: '',   summon: 'wolf',     summonCD: 300, spdMult: 1.2 },
-      { hpPct: 0.20, weak: '',  resist: '',   phaseName: '狂暴',   elemMode: ['thunder', 'earth'],  immune: ['ice', 'thunder'],  summon: 'iceshard',  summonCD: 240, spdMult: 1.5, scatter: true },
+      { hpPct: 1.0,  weak: 'earth',  elemMode: 'thunder', resist: 'ice',   phaseName: '雷',    immune: '',   summon: 'bat', summonCD: 300, spdMult: 1.0 },
+      { hpPct: 0.60, weak: 'wood',   elemMode: 'earth', resist: 'thunder',  phaseName: '土',    immune: '',   summon: 'wolf',     summonCD: 300, spdMult: 1.2 }, 
+      { hpPct: 0.20, weak: '',  resist: '',   phaseName: '狂暴',   elemMode: ['thunder', 'earth'],  immune: ['ice', 'thunder'],  summon: 'firebug',  summonCD: 300, spdMult: 1.5, scatter: true },
     ],
   },
   golem: {
     name: '深渊魔像', hp: 60, spd: 0.75, dmg: 8, r: 40, atkCD: 80, atkRange:6*UNIT,
     phases: [
-      { hpPct: 1.0,  weak: 'ice',  elemMode: 'water',   resist: 'fire',  phaseName: '水', immune: '',  summon: 'slime',   summonCD: 360, spdMult: 1.0 },
+      { hpPct: 1.0,  weak: 'ice',  elemMode: 'water',   resist: 'fire',  phaseName: '水', immune: '',  summon: 'slime',   summonCD: 300, spdMult: 1.0 },
       { hpPct: 0.65,  weak: 'thunder',  elemMode: 'ice',   resist: 'water', phaseName: '冰', immune: '', summon: 'iceshard', summonCD: 300, spdMult: 1.2 },
-      { hpPct: 0.30, weak: '',   resist: '',  phaseName: '狂暴',   elemMode: ['water', 'ice'],    immune: ['fire', 'water'], summon: 'bat',   summonCD: 240, spdMult: 1.5, scatter: false },
+      { hpPct: 0.30, weak: '',   resist: '',  phaseName: '狂暴',   elemMode: ['water', 'ice'],   immune: ['fire', 'water'],  summon: 'wolf',   summonCD: 300, spdMult: 1.5, scatter: false },
     ],
   },
   evilSpirit:{
     name: '腐化树灵', hp: 60, spd: 1, dmg: 10, r: 30, atkCD: 100, atkRange:1*UNIT,
     phases: [
-      { hpPct: 1.0,  weak: 'fire',  elemMode: 'wood',  resist: 'earth', phaseName: '木',  immune: '', summon: 'tree', summonCD: 360, spdMult: 1.0 },
+      { hpPct: 1.0,  weak: 'fire',  elemMode: 'wood',  resist: 'earth', phaseName: '木',  immune: '', summon: 'tree', summonCD: 300, spdMult: 1.0 },
       { hpPct: 0.70, weak: 'water',  elemMode: 'fire',   resist: 'wood',  phaseName: '火', immune: '',  summon: 'firebug',    summonCD: 300, spdMult: 1.2 },
-      { hpPct: 0.40, weak: '',   resist: '',  phaseName: '狂暴',   elemMode: ['wood', 'fire'],    immune: ['earth', 'wood'], summon: 'wolf',   summonCD: 240, spdMult: 1.5 , scatter: false },
+      { hpPct: 0.40, weak: '',   resist: '',  phaseName: '狂暴',   elemMode: ['wood', 'fire'],   immune: ['earth', 'wood'],  summon: 'iceshard',   summonCD: 300, spdMult: 1.5 , scatter: false },
     ],
   }
 };
