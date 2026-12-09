@@ -2935,8 +2935,8 @@ function drawProjectiles(ally) {   // ally=true 仅友方 / false 仅敌方 / �
       ctx.translate(pr.x, pr.y);
       ctx.rotate(pr.ang || 0);
       ctx.beginPath();   // 四角各敲掉一点，轮廓不规则
-      ctx.moveTo(-h * .82, -h); ctx.lineTo(h, -h * .86);
-      ctx.lineTo(h * .88, h * .94); ctx.lineTo(-h, h * .84);
+      ctx.moveTo(-h * .72, -h); ctx.lineTo(h, -h * .76);
+      ctx.lineTo(h * .78, h * .94); ctx.lineTo(-h, h * .74);
       ctx.closePath();
       ctx.fill();
       ctx.strokeStyle = 'rgba(0,0,0,.4)'; ctx.lineWidth = Math.max(1, h * .18);
