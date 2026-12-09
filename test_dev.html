@@ -2907,14 +2907,24 @@ function drawProjectiles(ally) {   // ally=true 仅友方 / false 仅敌方 / �
     const color = pr.ally ? ELEMENTS[pr.elem].color : '#689f38';
     ctx.fillStyle = color;
     ctx.shadowColor = color; ctx.shadowBlur = 10;
-    if (pr.ally && pr.elem === 'earth') {   // 1星碎石弹：正方形，随飞行方向转
-      const h = pr.r * 1;
+    if (pr.ally && pr.elem === 'earth') {   // 1星碎石弹：缺角石块 + 裂纹
+      const h = pr.r;
       ctx.save();
       ctx.translate(pr.x, pr.y);
       ctx.rotate(pr.ang || 0);
-      ctx.beginPath();
-      ctx.rect(-h, -h, h * 2, h * 2);
+      ctx.beginPath();   // 四角各敲掉约半条边，缺角要一眼可见
+      ctx.moveTo(-h * .5, -h); ctx.lineTo(h, -h * .55);
+      ctx.lineTo(h * .52, h); ctx.lineTo(-h, h * .48);
+      ctx.closePath();
       ctx.fill();
+      ctx.strokeStyle = 'rgba(0,0,0,.4)'; ctx.lineWidth = Math.max(1, h * .18);
+      ctx.stroke();   // 暗边，压出石块厚度
+      ctx.beginPath();   // 内部裂纹
+      ctx.moveTo(-h * .5, -h * .78); ctx.lineTo(-h * .08, -h * .08); ctx.lineTo(-h * .58, h * .55);
+      ctx.moveTo(h * .28, -h * .3); ctx.lineTo(h * .72, h * .24);
+      ctx.stroke();
+      ctx.fillStyle = 'rgba(255,255,255,.3)';   // 石屑高光
+      ctx.fillRect(-h * .16, -h * .58, h * .3, h * .26);
       ctx.restore();
     } else if (pr.ally && pr.elem === 'ice') {   // 1星冰锥：菱形尖头朝速度方向
       const a = pr.r * 2.25;
