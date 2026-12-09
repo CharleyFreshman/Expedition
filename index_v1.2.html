@@ -2865,15 +2865,16 @@ function drawProjectiles(ally) {   // ally=true 仅友方 / false 仅敌方 / �
       ctx.translate(pr.x, pr.y);
       ctx.rotate(pr.ang || 0);
       ctx.beginPath();   // 四角各敲掉一点，轮廓不规则
-      ctx.moveTo(-h * .72, -h); ctx.lineTo(h, -h * .76);
-      ctx.lineTo(h * .78, h * .94); ctx.lineTo(-h, h * .74);
+      ctx.moveTo(-h * .82, -h); ctx.lineTo(h, -h * .86);
+      ctx.lineTo(h * .88, h * .94); ctx.lineTo(-h, h * .84);
       ctx.closePath();
       ctx.fill();
       ctx.strokeStyle = 'rgba(0,0,0,.4)'; ctx.lineWidth = Math.max(1, h * .18);
       ctx.stroke();   // 暗边，压出石块厚度
-      ctx.beginPath();   // 内部裂纹
+      ctx.beginPath();   // 内部裂纹：亮色，像石缝透光
       ctx.moveTo(-h * .5, -h * .78); ctx.lineTo(-h * .08, -h * .08); ctx.lineTo(-h * .58, h * .55);
       ctx.moveTo(h * .28, -h * .3); ctx.lineTo(h * .72, h * .24);
+      ctx.strokeStyle = 'rgba(255,240,170,.9)';
       ctx.stroke();
       ctx.fillStyle = 'rgba(255,255,255,.3)';   // 石屑高光
       ctx.fillRect(-h * .16, -h * .58, h * .3, h * .26);
