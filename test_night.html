@@ -413,7 +413,7 @@ const ENEMY_TYPES = {
   slime:   { name:'史莱姆', elem:'water',   hp:3, spd:1.0, dmg:4, r:14, drop:'water',   ai:'chase'  },
   wolf:    { name:'土野狼',   elem:'earth',   hp:3, spd:1.5, dmg:3, r:15, drop:'earth',   ai:'charge' },
   bat:     { name:'酷雷蝠',   elem:'thunder', hp:3, spd:2.0, dmg:2, r:12, drop:'thunder', ai:'swarm'  },
-  tree:  { name:'树精',     elem:'wood',    hp:6, spd:.75,  dmg:4, r:20, drop:'wood',    ai:'ranged', atkCD:120, atkRange:3*UNIT, elite:true },
+  tree:    { name:'树精',     elem:'wood',    hp:6, spd:.75,  dmg:4, r:20, drop:'wood',    ai:'ranged', atkCD:120, atkRange:3*UNIT, elite:true },
   firebug: { name:'熔岩虫',   elem:'fire',    hp:3, spd:1.25, dmg:3, r:13, drop:'fire',    ai:'swarm'  },
   iceshard:{ name:'雪怪',    elem:'ice',     hp:4, spd:1.0, dmg:3, r:16, drop:'ice',     ai:'charge'  },
 };
@@ -425,11 +425,11 @@ const COUNTERS = {
 
 const WAVE_TABLE = [
   ['slime','firebug','bat'],
-  ['slime','wolf','firebug','iceshard'],
-  ['slime','bat','bat','firebug'],
-  ['slime','wolf','wolf','firebug','iceshard'],
-  ['slime','wolf','bat','iceshard','firebug'],
-  ['slime','wolf','bat','iceshard','firebug'],
+  ['slime','firebug','wolf','iceshard'],
+  ['slime','firebug','bat','bat'],
+  ['slime','firebug','wolf','wolf','iceshard'],
+  ['slime','firebug','wolf','bat','iceshard'],
+  ['slime','firebug','wolf','bat','iceshard'],
 ];
 
 const BOSS_INTERVAL = 3;
@@ -840,7 +840,7 @@ resize();
 // ======================== 实体创建 ========================
 function createPlayer() {  //创建玩家
   return { x:W/2, y:H/2, vx:0, vy:0, r:16, hp:100, maxHp:100, facing:0, spd:2.5,
-           slowT:0, rootT:0, freezeT:0, hitFlash:0, shield:0, shieldT:0};
+           rootT:0, freezeT:0, hitFlash:0, shield:0, shieldT:0};
 }
 
 function spawnEnemy(type) {
@@ -852,10 +852,10 @@ function spawnEnemy(type) {
   else if (side===1) { x=W+m; y=rand(0,H); }
   else if (side===2) { x=rand(0,W); y=H+m; }
   else { x=-m; y=rand(0,H); }
-  const hpBonus = Math.floor((G.wave - 1) / 3) * (t.elite ? 2 : 1);  // 每3波+1
+  const hpBonus = Math.floor((G.wave - 1) / 3) * (t.elite ? 2 : 1);  // 每3波 + 1/2 血
   G.enemies.push({
     type, x, y, vx:0, vy:0, r:t.r, hp:t.hp + hpBonus, maxHp:t.hp + hpBonus,
-    atkCD: t.atkCD||0, chargeT:0, slowStacks:0, slowT:0, quakeSlowT:0, freezeT:0, rootT:0,
+    atkCD: t.atkCD||0, chargeT:0, quakeSlowT:0, freezeT:0, rootT:0,
     facing:0, hitFlash:0, swarmAngle:rand(0,TAU), dmg:t.dmg, spd:t.spd,
   });
 }
@@ -898,13 +898,13 @@ function startNextWave() {
   const table = WAVE_TABLE[(G.wave - numBoss - 1) % len];  // 从0开始,每2波普通有1波boss；三轮/9波后循环
   G.spawnQueue = [...table];
   if (G.wave > len + numBoss) { 
-    const extra = G.wave - len - numBoss;  // 9波后每波额外普通敌人:1,2,3,4,……
+    const extra = G.wave - len - numBoss;  // 9波后每波额外普通敌人:1,2;3,4;……
     for (let i = 0; i < extra; i++) {
       G.spawnQueue.push(pick(Object.keys(ENEMY_TYPES)));
     }
   }
   // Add elite monsters in pre-boss waves
-  const cycleWave = (G.wave - 1) % BOSS_INTERVAL + 1;  // 1,2,……
+  const cycleWave = (G.wave - 1) % BOSS_INTERVAL + 1;  // 1,2;1,2;……
   for (let i = 0; i < cycleWave; i++) {
     G.spawnQueue.push('tree');
   }
@@ -926,7 +926,7 @@ function spawnBoss(type) {  // createBoss
     immune: ph0.immune, elemMode: ph0.elemMode,
     summonCD: ph0.summonCD, summonT: ph0.summonCD,
     moveT: 0, targetX: W/2, targetY: H/2, freezeT: 0, rootT: 0,
-    enrageWeakT: 600, slowStacks: 0, slowT: 0, quakeSlowT: 0,
+    enrageWeakT: 600, slowT: 0, quakeSlowT: 0,
   };
 }
 
@@ -961,8 +961,6 @@ function addProf(elem) {
 // ==================== 全局常量 ====================
 const PROF_MAX = 999;
 const TAUNT_RANGE = 2*UNIT;          // 精灵嘲讽范围
-const ICE_DECAY = 120;        // 冰锥减速衰减1层的时间
-const ICE_SLOW = 0.3;          // 冰锥每层减速量
 const QUAKE_DECAY = 120;   // 地崩山摧减速持续时间
 const QUAKE_SLOW = 0.5;        // 地崩山摧减速量
 
@@ -1824,11 +1822,6 @@ function updateEnemy() {
       if (e.hp <= 0) G.enemies.splice(i, 1);
       continue;
     }
-    // if (e.slowStacks > 0) {
-    //   if (e.slowT > 0) e.slowT--; 
-    //   else { e.slowStacks--; e.slowT = ICE_DECAY; } 
-    // } // 减速
-    // - ICE_SLOW * buffIce * (e.slowStacks||0) 
     if (e.quakeSlowT > 0) e.quakeSlowT--;   // 地崩山摧独立减速
     const spd = Math.max(0, t.spd * (e.quakeSlowT > 0 ? 1 - slowRate : 1));
     const d = dist(e, p);
@@ -2005,10 +1998,6 @@ function updateBoss() {
     b.atkCD = B.atkCD;
     return; 
   }
-  // if (b.slowStacks > 0) { 
-  //   if (b.slowT > 0) b.slowT--;
-  //    else { b.slowStacks--; b.slowT = ICE_DECAY; } 
-  // }- ICE_SLOW * getBuffIce() * (b.slowStacks||0)
   if (b.quakeSlowT > 0) b.quakeSlowT--;
   const spdMult = phase.spdMult || 1;
   const spd = Math.max(0, B.spd * spdMult * (b.quakeSlowT > 0 ? 1 - getBuffEarth() * QUAKE_SLOW : 1));
@@ -2043,7 +2032,7 @@ function updateBoss() {
       G.enemies.push({
         type: summonType, x: sx, y: sy, vx: 0, vy: 0, r: t.r,
         hp: t.hp + hpBonus, maxHp: t.hp + hpBonus,  dmg: t.dmg, spd: t.spd, 
-        facing: 0, hitFlash: 0, slowStacks: 0, slowT: 0, quakeSlowT: 0, freezeT: 0, rootT: 0,
+        facing: 0, hitFlash: 0, slowT: 0, quakeSlowT: 0, freezeT: 0, rootT: 0,
         atkCD: t.atkCD || 0, atkRange: t.atkRange || 0, chargeT: 0, swarmAngle: rand(0, TAU),
       });
       addParticles(sx, sy, ELEMENTS[t.elem].color, 8, 3, 25);
@@ -2202,14 +2191,6 @@ function updateProjectiles() {
           addFloatText(G.boss.x, G.boss.y-G.boss.r-20, '冰冻', '#81d4fa');
           addParticles(pr.x, pr.y, ELEMENTS['ice'].color, 8, 4, 30);
         }
-        /* 减速效果已停用
-        if (pr.slow) {
-          G.boss.slowStacks = (G.boss.slowStacks) + 1;
-          G.boss.slowT = ICE_DECAY;
-          addFloatText(G.boss.x, G.boss.y-G.boss.r-20, '减速', '#81d4fa');
-          addParticles(pr.x, pr.y, ELEMENTS['ice'].color, 8, 4, 30);
-        }
-        */
         addProf(pr.elem);
         if (pr.split) splitEarth(pr);
         pr.life = 0;
@@ -2233,14 +2214,6 @@ function updateProjectiles() {
               addParticles(pr.x, pr.y, ELEMENTS['ice'].color, 6, 4, 20);
               addFloatText(e.x, e.y-e.r-20, '冰冻', '#81d4fa');
             }
-            /*
-            if (pr.slow) {
-              e.slowStacks = e.slowStacks + 1;
-              e.slowT = ICE_DECAY;
-              addParticles(pr.x, pr.y, ELEMENTS['ice'].color, 6, 4, 20);
-              addFloatText(e.x, e.y-e.r-20, '减速', '#81d4fa');
-            }
-            */
             if (pr.split) splitEarth(pr);
             addProf(pr.elem);
             pr.life = 0; break;
@@ -2741,7 +2714,6 @@ function drawEnemies() {
     let color = elemColor;
     if (e.hitFlash > 0) color = '#fff';
     else if (e.freezeT > 0) color = '#ffffff';
-    else if ((e.slowStacks) > 0) color = lerpColor(elemColor, '#42a5f5', Math.min(1.0, 0.25 * e.slowStacks));
     ctx.fillStyle = color;
     ctx.shadowColor = elemColor; ctx.shadowBlur = 8;
     ctx.beginPath(); ctx.arc(e.x, e.y, e.r, 0, TAU); ctx.fill();
