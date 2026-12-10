@@ -415,15 +415,15 @@ const Epic_SPELLS = [
   { id:'earth_zig',   name:'地崩山摧',        elem:'earth',   gesture:'ZIGZAG', cost:4, cd:360, type:'quake',    dmg:4, times:4, size:4*UNIT, atkCD:120 },
   { id:'thunder_zig', name:'雷の呼吸·柒之型', elem:'thunder',  gesture:'ZIGZAG', cost:4, cd:360, type:'zigzag', dmg:6, atkRange:3*UNIT, maxJumps:8, atkCD:30 },
   { id:'ice_zig',     name:'绝对零度',        elem:'ice',     gesture:'ZIGZAG', cost:4, cd:360, type:'blizzard', dmg:4, radius:2.5*UNIT, freezeMon:4*60, freezeBoss:4*60 },
-  { id:'light_zig',  name:'伽马射线',  elem:'light',  gesture:'ZIGZAG', cost:4, cd:360, type:'gamma',   dmg:2, len:4*UNIT, radian:Math.PI/6, dur:300 },
-  { id:'water_zig',   name:'漩涡',           elem:'water',   gesture:'ZIGZAG', cost:4, cd:360, type:'vortex',   dmg:1, dur:600, radius:2.5*UNIT },
+  { id:'light_zig',  name:'伽马射线',  elem:'light',  gesture:'ZIGZAG', cost:4, cd:360, type:'gamma', dmg:2, len:4*UNIT, radian:Math.PI/9, dur:300 },
+  { id:'water_zig',   name:'大漩涡',           elem:'water',   gesture:'ZIGZAG', cost:4, cd:360, type:'vortex',   dmg:1, dur:600, radius:2.5*UNIT },
 ];
 const Epic_MAP = {};
 Epic_SPELLS.forEach(s => { Epic_MAP[s.elem + '|' + s.gesture] = s; });
 
 const ENEMY_TYPES = {
-  slime:   { name:'史莱姆', elem:'water',   hp:3, spd:1.0, dmg:4, r:14, drop:'water',   ai:'chase'  },
-  wolf:    { name:'土野狼',   elem:'earth',   hp:3, spd:1.5, dmg:3, r:15, drop:'earth',   ai:'charge' },
+  slime:   { name:'史莱姆', elem:'water',   hp:3, spd:1.0, dmg:4, r:15, drop:'water',   ai:'chase'  },
+  wolf:    { name:'土野狼',   elem:'earth',   hp:3, spd:1.5, dmg:3, r:14, drop:'earth',   ai:'charge' },
   bat:     { name:'酷雷蝠',   elem:'thunder', hp:3, spd:2.0, dmg:2, r:12, drop:'thunder', ai:'swarm'  },
   tree:    { name:'树精',     elem:'wood',    hp:6, spd:.75,  dmg:4, r:20, drop:'wood',    ai:'ranged', atkCD:120, atkRange:3*UNIT, elite:true },
   firebug: { name:'熔岩虫',   elem:'fire',    hp:3, spd:1.25, dmg:3, r:13, drop:'fire',    ai:'swarm'  },
@@ -436,7 +436,7 @@ const COUNTERS = {   // 火→木→土→雷→光→冰→水→火
   thunder: 'light', light: 'ice', ice: 'water', water: 'fire',
 };
 
-const WAVE_TABLE = [
+const WAVE_TABLE = [  // 掉落对应元素材料
   ['slime','firebug','bat'],
   ['slime','firebug','wolf','iceshard'],
   ['slime','firebug','bat','bat'],
@@ -1138,7 +1138,7 @@ function tryCastSpell(gestureType) {
 
 function castEpicSpell(spell) {
   const p = G.player;
-  if (spell.type === 'gamma') {   // 伽马射线：随人物转向的 15° 扇形，5s，每 0.5s 2 伤
+  if (spell.type === 'gamma') {   // 伽马射线：自动照射射程内生命值最低的敌人，5s，每 0.5s 2 伤
     G.gammas.push({ x:p.x, y:p.y, ang:p.facing, r:spell.len, half:spell.radian/2,
                     dmg:spell.dmg, life:spell.dur, tickT:0, follow:true });
     return true;
@@ -1240,9 +1240,9 @@ function castEpicSpell(spell) {
       G.shake = 10;
       break;
     }
-    case 'vortex': { // 漩涡：r=2.5；牵引+秒伤，持续10s
+    case 'vortex': { // 大漩涡：r=2.5；牵引+秒伤，持续10s
       G.epicZones.push({kind:'vortex', x:p.x, y:p.y, r:spell.radius, dmg:spell.dmg,
-        life:spell.dur, tickT:60});
+        life:spell.dur, tickT:1});
       G.shake = 6;
       break;
     }
@@ -1325,7 +1325,7 @@ function updateEpicZones() {
         G.shake = round(4 + z.dmg);
       }
       if (z.flashT > 0) z.flashT--;
-    } else if (z.kind === 'vortex') {   //漩涡（圆形牵引+秒伤）吸力随 buff 升降
+    } else if (z.kind === 'vortex') {   //大漩涡（圆形牵引+秒伤）吸力随 buff 升降
       let multi = getBuffWater();
       const pull = t => {
         const dx = z.x - t.x, dy = z.y - t.y, d = Math.hypot(dx, dy) || 1;
@@ -1894,8 +1894,8 @@ function updateEnemy() {
         e.vx = lerp(e.vx, cos * spd * 0.5, 0.1);
         e.vy = lerp(e.vy, sin * spd * 0.5, 0.1); 
       } else if (e.chargeT > 60) {        // 冲刺
-        e.vx = lerp(e.vx, cos * spd * 2, 0.2);
-        e.vy = lerp(e.vy, sin * spd * 2, 0.2);
+        e.vx = lerp(e.vx, cos * spd * 2, 0.1);
+        e.vy = lerp(e.vy, sin * spd * 2, 0.1);
       } else {
         e.vx = lerp(e.vx, cos*spd, 0.1);
         e.vy = lerp(e.vy, sin*spd, 0.1);
@@ -1926,8 +1926,8 @@ function updateEnemy() {
         e.vx = lerp(e.vx, cos*spd, 0.1);
         e.vy = lerp(e.vy, sin*spd, 0.1);
       } else if (d < t.atkRange*0.5) {
-        e.vx = lerp(e.vx, -cos*spd, 0.15);
-        e.vy = lerp(e.vy, -sin*spd, 0.15);
+        e.vx = lerp(e.vx, -cos*spd, 0.1);
+        e.vy = lerp(e.vy, -sin*spd, 0.1);
       } else {
         e.vx *= 0.9; e.vy *= 0.9;
       }
@@ -3024,7 +3024,7 @@ function drawEpicZones() {
         ctx.stroke();
       }
       ctx.globalAlpha = 1;
-    } else if (z.kind === 'vortex') {  // 漩涡
+    } else if (z.kind === 'vortex') {  // 大漩涡
       let multi = getBuffWater();
       ctx.globalAlpha = a * 0.85;
       ctx.strokeStyle = '#38a4fc'; ctx.lineWidth = 2.5;
@@ -3837,16 +3837,6 @@ if (new URLSearchParams(location.search).get('rl') === '1') {
   G.gammas = [];    // 伽马射线
   G.glimmerT = 0;
 
-  function inCone(g, t) {
-    const dx = t.x - g.x, dy = t.y - g.y;
-    const d = Math.hypot(dx, dy);
-    if (d > g.r + t.r) return false;
-    let da = Math.atan2(dy, dx) - g.ang;
-    while (da > Math.PI) da -= TAU;
-    while (da < -Math.PI) da += TAU;
-    return Math.abs(da) < g.half + Math.atan2(t.r, Math.max(1, d));
-  }
-
   function updateAbyss() {
     // 光子拖尾照明
     for (const pr of G.projectiles) {
@@ -3876,20 +3866,22 @@ if (new URLSearchParams(location.search).get('rl') === '1') {
       }
       if (bc.life <= 0) G.beacons.splice(i, 1);
     }
-    // 伽马射线：每个敌人各自 0.5s 结算一次（扫到即结算，不等全局节拍）
+    // 伽马射线：自动照射射程内生命值最低的敌人，每 0.5s 结算一次
     for (let i = G.gammas.length-1; i >= 0; i--) {
       const g = G.gammas[i];
       if (--g.life <= 0) { G.gammas.splice(i, 1); continue; }
-      g.x = G.player.x; g.y = G.player.y; g.ang = G.player.facing;   // 跟随人物转向
-      if (!g.hit) g.hit = new Map();
-      const fresh = (t) => {
-        const last = g.hit.get(t);
-        if (last !== undefined && G.time - last < 30) return false;
-        g.hit.set(t, G.time);
-        return true;
-      };
-      for (const e of G.enemies) if (inCone(g, e) && fresh(e)) damageEnemy(e, g.dmg * buff, 'light');
-      if (G.boss && inCone(g, G.boss) && fresh(G.boss)) damageBoss(g.dmg * buff, 'light');
+      g.x = G.player.x; g.y = G.player.y;
+      const alive = t => t && t.hp > 0 && dist(G.player, t) <= g.r + t.r;
+      if (!alive(g.tgt)) {   // 死亡/离场/超射程才重搜，活着就锁死
+        g.tgt = null;
+        for (const e of G.enemies) if (alive(e) && (!g.tgt || e.hp < g.tgt.hp)) g.tgt = e;
+        if (alive(G.boss) && (!g.tgt || G.boss.hp < g.tgt.hp)) g.tgt = G.boss;
+      }
+      g.ang = g.tgt ? Math.atan2(g.tgt.y - g.y, g.tgt.x - g.x) : G.player.facing;
+      if ((g.tickT = (g.tickT || 0) + 1) < 30 || !g.tgt) continue;
+      g.tickT = 0;
+      if (g.tgt === G.boss) damageBoss(g.dmg * buff, 'light');
+      else damageEnemy(g.tgt, g.dmg * buff, 'light');
     }
     // 浮光蝣：每 12s 一只，上限 5
     let n = 0;

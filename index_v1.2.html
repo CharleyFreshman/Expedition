@@ -403,14 +403,14 @@ const Epic_SPELLS = [
   { id:'earth_zig',   name:'地崩山摧',        elem:'earth',   gesture:'ZIGZAG', cost:4, cd:360, type:'quake',    dmg:4, times:4, size:4*UNIT, atkCD:120 },
   { id:'thunder_zig', name:'雷の呼吸·柒之型', elem:'thunder',  gesture:'ZIGZAG', cost:4, cd:360, type:'zigzag', dmg:6, atkRange:3*UNIT, maxJumps:8, atkCD:30 },
   { id:'ice_zig',     name:'绝对零度',        elem:'ice',     gesture:'ZIGZAG', cost:4, cd:360, type:'blizzard', dmg:4, radius:2.5*UNIT, freezeMon:4*60, freezeBoss:4*60 },
-  { id:'water_zig',   name:'漩涡',           elem:'water',   gesture:'ZIGZAG', cost:4, cd:360, type:'vortex',   dmg:1, dur:600, radius:2.5*UNIT },
+  { id:'water_zig',   name:'大漩涡',           elem:'water',   gesture:'ZIGZAG', cost:4, cd:360, type:'vortex',   dmg:1, dur:600, radius:2.5*UNIT },
 ];
 const Epic_MAP = {};
 Epic_SPELLS.forEach(s => { Epic_MAP[s.elem + '|' + s.gesture] = s; });
 
 const ENEMY_TYPES = {
-  slime:   { name:'史莱姆', elem:'water',   hp:3, spd:1.0, dmg:4, r:14, drop:'water',   ai:'chase'  },
-  wolf:    { name:'土野狼',   elem:'earth',   hp:3, spd:1.5, dmg:3, r:15, drop:'earth',   ai:'charge' },
+  slime:   { name:'史莱姆', elem:'water',   hp:3, spd:1.0, dmg:4, r:15, drop:'water',   ai:'chase'  },
+  wolf:    { name:'土野狼',   elem:'earth',   hp:3, spd:1.5, dmg:3, r:14, drop:'earth',   ai:'charge' },
   bat:     { name:'酷雷蝠',   elem:'thunder', hp:3, spd:2.0, dmg:2, r:12, drop:'thunder', ai:'swarm'  },
   tree:    { name:'树精',     elem:'wood',    hp:6, spd:.75,  dmg:4, r:20, drop:'wood',    ai:'ranged', atkCD:120, atkRange:3*UNIT, elite:true },
   firebug: { name:'熔岩虫',   elem:'fire',    hp:3, spd:1.25, dmg:3, r:13, drop:'fire',    ai:'swarm'  },
@@ -422,7 +422,7 @@ const COUNTERS = {
   thunder: 'ice', ice: 'water', water: 'fire',
 };
 
-const WAVE_TABLE = [
+const WAVE_TABLE = [  // 掉落对应元素材料
   ['slime','firebug','bat'],
   ['slime','firebug','wolf','iceshard'],
   ['slime','firebug','bat','bat'],
@@ -1216,9 +1216,9 @@ function castEpicSpell(spell) {
       G.shake = 10;
       break;
     }
-    case 'vortex': { // 漩涡：r=2.5；牵引+秒伤，持续10s
+    case 'vortex': { // 大漩涡：r=2.5；牵引+秒伤，持续10s
       G.epicZones.push({kind:'vortex', x:p.x, y:p.y, r:spell.radius, dmg:spell.dmg,
-        life:spell.dur, tickT:60});
+        life:spell.dur, tickT:1});
       G.shake = 6;
       break;
     }
@@ -1301,7 +1301,7 @@ function updateEpicZones() {
         G.shake = round(4 + z.dmg);
       }
       if (z.flashT > 0) z.flashT--;
-    } else if (z.kind === 'vortex') {   //漩涡（圆形牵引+秒伤）吸力随 buff 升降
+    } else if (z.kind === 'vortex') {   //大漩涡（圆形牵引+秒伤）吸力随 buff 升降
       let multi = getBuffWater();
       const pull = t => {
         const dx = z.x - t.x, dy = z.y - t.y, d = Math.hypot(dx, dy) || 1;
@@ -1845,8 +1845,8 @@ function updateEnemy() {
         e.vx = lerp(e.vx, cos * spd * 0.5, 0.1);
         e.vy = lerp(e.vy, sin * spd * 0.5, 0.1); 
       } else if (e.chargeT > 60) {        // 冲刺
-        e.vx = lerp(e.vx, cos * spd * 2, 0.2);
-        e.vy = lerp(e.vy, sin * spd * 2, 0.2);
+        e.vx = lerp(e.vx, cos * spd * 2, 0.1);
+        e.vy = lerp(e.vy, sin * spd * 2, 0.1);
       } else {
         e.vx = lerp(e.vx, cos*spd, 0.1);
         e.vy = lerp(e.vy, sin*spd, 0.1);
@@ -1861,8 +1861,8 @@ function updateEnemy() {
         e.vx = lerp(e.vx, cos*spd, 0.1);
         e.vy = lerp(e.vy, sin*spd, 0.1);
       } else if (d < t.atkRange*0.5) {
-        e.vx = lerp(e.vx, -cos*spd, 0.15);
-        e.vy = lerp(e.vy, -sin*spd, 0.15);
+        e.vx = lerp(e.vx, -cos*spd, 0.1);
+        e.vy = lerp(e.vy, -sin*spd, 0.1);
       } else {
         e.vx *= 0.9; e.vy *= 0.9;
       }
@@ -2954,7 +2954,7 @@ function drawEpicZones() {
         ctx.stroke();
       }
       ctx.globalAlpha = 1;
-    } else if (z.kind === 'vortex') {  // 漩涡
+    } else if (z.kind === 'vortex') {  // 大漩涡
       let multi = getBuffWater();
       ctx.globalAlpha = a * 0.85;
       ctx.strokeStyle = '#38a4fc'; ctx.lineWidth = 2.5;
